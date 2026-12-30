@@ -107,6 +107,9 @@ in
     };
     blueman.enable = true;
     gvfs.enable = true;
+    # Browsers, gh and Electron apps keep their logins here. KDE Wallet does
+    # not provide the service they look for.
+    gnome.gnome-keyring.enable = true;
   };
 
   systemd = {
@@ -131,17 +134,20 @@ in
 
   virtualisation.docker.enable = true;
 
-  security.sudo.extraRules = [
-    {
-      users = [ "duma" ];
-      commands = [
-        {
-          command = "${rebuild}/bin/rebuild";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
+  security = {
+    pam.services.login.enableGnomeKeyring = true;
+    sudo.extraRules = [
+      {
+        users = [ "duma" ];
+        commands = [
+          {
+            command = "${rebuild}/bin/rebuild";
+            options = [ "NOPASSWD" ];
+          }
+        ];
+      }
+    ];
+  };
 
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
