@@ -62,6 +62,7 @@ Some shortcuts to start with:
 | Super+Shift+W | pick a wallpaper |
 | Super+Return | power menu |
 | Caps Lock (hold) | H/J/K/L become arrows, tap for Escape |
+| fn (tap) | next keyboard layout |
 
 ## Using it on another machine
 
@@ -100,6 +101,17 @@ nix flake update home-manager zen-browser
 Flakes only see files tracked by git, so `git add` new ones first. To go back,
 run `sudo nixos-rebuild switch --rollback` or pick an older generation in the
 boot menu.
+
+## Touch ID
+
+Aurora supports the fingerprint reader. Enrol a finger once:
+
+```bash
+fprintd-enroll -f right-index-finger
+```
+
+It then works for the lock screen, `sudo` and admin prompts. The first login
+after a restart still needs the password.
 
 ## Not managed here
 
