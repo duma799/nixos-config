@@ -27,7 +27,6 @@ return {
 
   cursor_size = 24,
 
-  builtin_keyboard = "apple-mtp-keyboard",
   keyboard_backlight = "*kbd_backlight*",
   lid_switch = "Apple SMC power/lid events",
 }

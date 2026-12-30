@@ -85,7 +85,13 @@ in
       keyboards.default = {
         ids = [ "*" ];
         settings = {
-          main.capslock = "overload(nav, esc)";
+          main = {
+            capslock = "overload(nav, esc)";
+            # Tapping fn sends F18, which Hyprland binds to the next keyboard
+            # layout. The empty layer keeps fn combinations from counting as a tap.
+            fn = "overload(globe, f18)";
+          };
+          globe = { };
           nav = {
             h = "left";
             j = "down";
@@ -144,6 +150,15 @@ in
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
   ];
+
+  # keyd replaces the laptop keyboard with a virtual one. Mark it as built in,
+  # or the touchpad stays active while typing.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [keyd virtual keyboard]
+    MatchUdevType=keyboard
+    MatchName=keyd virtual keyboard
+    AttrKeyboardIntegration=internal
+  '';
 
   environment.systemPackages = with pkgs; [
     rebuild

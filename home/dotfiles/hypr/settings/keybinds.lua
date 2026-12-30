@@ -224,12 +224,8 @@ local next_layout = "hyprctl switchxkblayout all next"
 bind("SUPER + I", next_layout)
 bind("SUPER + SHIFT + I", "hyprctl switchxkblayout all prev")
 bind("CTRL + SPACE", next_layout)
--- Globe key
-bind("code:472", next_layout, {
-  release = true,
-  non_consuming = true,
-  device = { inclusive = true, list = { hardware.builtin_keyboard } },
-})
+-- F18, sent by keyd when fn (Globe) is tapped.
+bind("code:196", next_layout)
 
 -- Volume, brightness, media
 
