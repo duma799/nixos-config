@@ -1,0 +1,18 @@
+{
+  "logo": {
+    "type": "builtin",
+    "source": "nixos_small",
+    "padding": {
+      "right": 3
+    }
+  },
+  "modules": [
+    "os",
+    "kernel",
+    "uptime",
+    "shell",
+    "wm",
+    "cpu",
+    "memory"
+  ]
+}

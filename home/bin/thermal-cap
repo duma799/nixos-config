@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -u
+LIMIT=${1:?limit in °C}
+WATCH=${2:?pid to watch}
+P=/sys/devices/system/cpu/cpufreq/policy0
+E=/sys/devices/system/cpu/cpufreq/policy1
+read -ra PF < $P/scaling_available_frequencies
+read -ra EF < $E/scaling_available_frequencies
+PMAX=$(cat $P/cpuinfo_max_freq); EMAX=$(cat $E/cpuinfo_max_freq)
+PF+=("$PMAX"); EF+=("$EMAX")
+pi=$((${#PF[@]} - 1)); ei=$((${#EF[@]} - 1))
+PMIN_I=2
+EMIN_I=2
+cool=0
+LOG=/tmp/thermal-cap.log; : > "$LOG"
+
+zones=()
+for z in /sys/class/thermal/thermal_zone*; do
+  case $(cat "$z/type") in apple-pmp-die|macsmc_soc_die) zones+=("$z/temp");; esac
+done
+
+restore() { echo "$PMAX" > $P/scaling_max_freq; echo "$EMAX" > $E/scaling_max_freq; echo "restored" >> "$LOG"; }
+trap 'restore; exit' EXIT INT TERM
+
+apply() { echo "${PF[$pi]}" > $P/scaling_max_freq; echo "${EF[$ei]}" > $E/scaling_max_freq; }
+
+while kill -0 "$WATCH" 2>/dev/null; do
+  t=0
+  for f in "${zones[@]}"; do v=$(( $(cat "$f") / 1000 )); (( v > t )) && t=$v; done
+  down() { local n=$1; for ((k = 0; k < n; k++)); do
+      if (( pi > PMIN_I )); then pi=$((pi - 1)); elif (( ei > EMIN_I )); then ei=$((ei - 1)); fi; done; }
+  if (( t >= LIMIT )); then
+    down 4; cool=0; apply
+  elif (( t >= LIMIT - 3 )); then
+    down 2; cool=0; apply
+  elif (( t >= LIMIT - 7 )); then
+    cool=0
+  else
+    cool=$((cool + 1))
+    if (( cool >= 6 )); then
+      if (( ei < ${#EF[@]} - 1 )); then ei=$((ei + 1)); elif (( pi < ${#PF[@]} - 1 )); then pi=$((pi + 1)); fi
+      cool=0; apply
+    fi
+  fi
+  echo "$(date +%T) ${t}C P=$((PF[pi] / 1000)) E=$((EF[ei] / 1000))" >> "$LOG"
+  sleep 0.5
+done

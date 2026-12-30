@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+current=$(readlink -f "$HOME/.config/hypr/wallpaper-current" 2>/dev/null || true)
+if [[ -n $current && -f $current ]]; then
+    mkdir -p "$HOME/.cache/hyprquickpaper"
+    printf '%s\n' "$current" > "$HOME/.cache/hyprquickpaper/current_wallpaper"
+fi
+
+exec quickshell -n -d -p "$HOME/.local/opt/hyprquickpaper/shell.qml"

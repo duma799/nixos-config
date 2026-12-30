@@ -1,0 +1,16 @@
+{
+  "bg": "#191c20",
+  "card": "#1e2025",
+  "raised": "#282a2f",
+  "highest": "#33353a",
+  "fg": "#e2e2e9",
+  "fgDim": "#c4c6d0",
+  "outline": "#44474e",
+  "primary": "#aac7ff",
+  "onPrimary": "#0b305f",
+  "primaryContainer": "#284777",
+  "onPrimaryContainer": "#d7e3ff",
+  "accent": "#bec6dc",
+  "warn": "#ddbce0",
+  "error": "#ffb4ab"
+}

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -e
+ln -sfn lyra-4k "$HOME/.local/bin/lyra"
+f="$HOME/.local/share/applications/lyra.desktop"
+sed -i -e "s|^Exec=.*|Exec=\"$HOME/.local/bin/lyra-4k\" %U|" \
+       -e 's/^Name=.*/Name=Apple Music/' \
+       -e 's/^Comment=.*/Comment=Apple Music with lossless ALAC playback (Lyra)/' "$f"
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+echo "Apple Music launcher restored."

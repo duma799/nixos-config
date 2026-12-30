@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+export RUNE_GPU_BACKEND="${RUNE_GPU_BACKEND:-gl}"
+exec userpages 4k FEX "$HOME/.local/lib/lyra/lyra" "$@"

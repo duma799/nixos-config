@@ -1,0 +1,175 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  rebuild = pkgs.writeShellScriptBin "rebuild" ''
+    set -euo pipefail
+    action="''${1:-switch}"
+    case "$action" in
+      switch|boot|test|dry-activate) ;;
+      *) echo "usage: rebuild [switch|boot|test|dry-activate]" >&2; exit 2 ;;
+    esac
+    if [ "$(id -u)" -ne 0 ]; then
+      exec /run/wrappers/bin/sudo -n "$(readlink -f "$0")" "$action"
+    fi
+    exec ${config.system.build.nixos-rebuild}/bin/nixos-rebuild "$action" --flake /etc/nixos#aurora
+  '';
+in
+{
+  networking.hostName = "duma-apple-macbookair";
+  time.timeZone = "Asia/Yerevan";
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  nixpkgs.config.allowUnfree = true;
+
+  users = {
+    users.duma = {
+      isNormalUser = true;
+      group = "duma";
+      uid = 1000;
+      description = "duma";
+      extraGroups = [
+        "wheel"
+        "networkmanager"
+        "video"
+        "audio"
+        "input"
+        "docker"
+      ];
+      shell = pkgs.zsh;
+    };
+    groups.duma.gid = 1000;
+  };
+
+  programs = {
+    hyprland = {
+      enable = true;
+      withUWSM = true;
+    };
+    hyprlock.enable = true;
+    zsh.enable = true;
+    nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        stdenv.cc.cc.lib
+        icu
+        openssl
+        zlib
+        krb5
+        curl
+        libuuid
+        libGL
+        fontconfig
+        freetype
+        glib
+        nss
+        nspr
+        expat
+        libxkbcommon
+        wayland
+      ];
+    };
+  };
+
+  services = {
+    xserver.xkb.layout = "us,ru";
+    displayManager = {
+      defaultSession = "hyprland-uwsm";
+      plasma-login-manager.settings.Greeter.PreselectedSession = "hyprland-uwsm.desktop";
+    };
+    keyd = {
+      enable = true;
+      keyboards.default = {
+        ids = [ "*" ];
+        settings = {
+          main.capslock = "overload(nav, esc)";
+          nav = {
+            h = "left";
+            j = "down";
+            k = "up";
+            l = "right";
+            u = "home";
+            o = "end";
+            y = "pageup";
+            p = "pagedown";
+          };
+        };
+      };
+    };
+    blueman.enable = true;
+    gvfs.enable = true;
+  };
+
+  systemd = {
+    services = {
+      plasmalogin.serviceConfig.ExecStartPre = [
+        "-+${pkgs.gnused}/bin/sed -i -E '/^(LastLoggedIn)?Session=/d' /var/lib/plasmalogin/state.conf"
+      ];
+      aurora-kbd-light.environment.AURORA_KBD_LIGHT_IDLE_SECONDS = "31536000";
+    };
+    user.services.hypridle = lib.mkIf config.services.hypridle.enable {
+      unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
+    };
+  };
+
+  aurora.kbdLight.settings = {
+    minPercent = 1;
+    maxPercent = 1;
+    fullLux = 1000000;
+    onLux = 10000000;
+    offLux = 10000000;
+  };
+
+  virtualisation.docker.enable = true;
+
+  security.sudo.extraRules = [
+    {
+      users = [ "duma" ];
+      commands = [
+        {
+          command = "${rebuild}/bin/rebuild";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    jetbrains-mono
+    noto-fonts
+    noto-fonts-cjk-sans
+    noto-fonts-color-emoji
+  ];
+
+  environment.systemPackages = with pkgs; [
+    rebuild
+    git
+    vim
+    wget
+    curl
+    unzip
+    file
+    binutils
+    pciutils
+    usbutils
+  ];
+
+  nix = {
+    settings = {
+      trusted-users = [
+        "root"
+        "duma"
+      ];
+      auto-optimise-store = true;
+    };
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
+  };
+}

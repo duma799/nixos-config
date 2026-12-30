@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+img=$(readlink -f "${1:-$HOME/.config/hypr/wallpaper-current}")
+[[ -f $img ]] || { echo "no wallpaper: $img" >&2; exit 1; }
+exec matugen image "$img" -m dark --prefer saturation --continue-on-error -q

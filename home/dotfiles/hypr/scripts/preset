@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+dir="$HOME/.config/hypr"; file="$dir/preset"
+current=$(cat "$file" 2>/dev/null || echo minimal)
+names=$(for p in "$dir"/presets/*.lua; do basename "$p" .lua; done)
+choice=${1:-$(printf '%s\n' "$names" | sed "s/^$current\$/$current  (current)/" |
+  fuzzel --dmenu --prompt "Look › " --lines "$(printf '%s\n' "$names" | wc -l)" --width 28)} || exit 0
+choice=${choice%%  (current)}
+printf '%s\n' "$names" | grep -qx -- "$choice" || { notify-send -a Hyprland "Unknown preset: $choice"; exit 1; }
+printf '%s\n' "$choice" > "$file"
+hyprctl reload >/dev/null && notify-send -a Hyprland "Look: $choice"

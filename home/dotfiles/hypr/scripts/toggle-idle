@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+if systemctl --user --quiet is-active hypridle; then
+  systemctl --user stop hypridle
+else
+  systemctl --user start hypridle
+fi

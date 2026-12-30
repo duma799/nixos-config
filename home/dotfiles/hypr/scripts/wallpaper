@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+cur="$HOME/.config/hypr/wallpaper-current"
+hqp="$HOME/.cache/hyprquickpaper/current_wallpaper"
+if [[ -n ${1:-} ]]; then
+  ln -sfn "$(readlink -f "$1")" "$cur"
+elif [[ -f $hqp && $hqp -nt $cur ]]; then
+  img=$(head -1 "$hqp"); [[ -f $img ]] && ln -sfn "$img" "$cur"
+fi
+pkill -f '^(/[^ ]*/)?swaybg( |$)' 2>/dev/null
+"$HOME/.config/hypr/scripts/theme" "$cur" &
+exec swaybg -m fill -i "$cur"
