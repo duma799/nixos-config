@@ -1,11 +1,40 @@
 #!/usr/bin/env bash
-cur="$HOME/.config/hypr/wallpaper-current"
-hqp="$HOME/.cache/hyprquickpaper/current_wallpaper"
-if [[ -n ${1:-} ]]; then
-  ln -sfn "$(readlink -f "$1")" "$cur"
-elif [[ -f $hqp && $hqp -nt $cur ]]; then
-  img=$(head -1 "$hqp"); [[ -f $img ]] && ln -sfn "$img" "$cur"
+# wallpaper [picture [display]]   shows the picture, only on that display if given
+# wallpaper --like <display>      shows on all what that display has
+# Without a picture the last ones are shown again. The colors come from the one
+# that was chosen last. Whether displays have their own is set in the control center.
+config="$HOME/.config/hypr"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/appearance.json"
+cur="$config/wallpaper-current"
+
+link() { ln -sfn "$(readlink -f "$1")" "$2"; }
+own() { echo "$config/wallpaper-on/${1//\//_}"; }
+# Name and description, which stays the same on another port
+displays() { hyprctl monitors -j | jq -r '.[] | [.name, if .description == "" then .name else .description end] | @tsv'; }
+
+if [[ ${1:-} == --like ]]; then
+  [[ -e $(own "$2") ]] && link "$(own "$2")" "$cur"
+elif [[ -n ${1:-} ]]; then
+  if [[ -n ${2:-} ]]; then
+    # The other displays keep what they show now.
+    mkdir -p "$config/wallpaper-on"
+    while IFS=$'\t' read -r _ display; do
+      [[ -e $(own "$display") ]] || link "$cur" "$(own "$display")"
+    done < <(displays)
+    link "$1" "$(own "$2")"
+  fi
+  link "$1" "$cur"
 fi
-pkill -f '^(/[^ ]*/)?swaybg( |$)' 2>/dev/null
-"$HOME/.config/hypr/scripts/theme" "$cur" &
-exec swaybg -m fill -i "$cur"
+
+shown=(-o "*" -m fill -i "$cur")
+if [[ $(jq .separate "$state" 2>/dev/null) == true ]]; then
+  while IFS=$'\t' read -r name display; do
+    [[ -e $(own "$display") ]] && shown+=(-o "$name" -m fill -i "$(own "$display")")
+  done < <(displays)
+fi
+
+"$config/scripts/theme" "$cur" &
+# The old one stays until the new one covers it.
+old=$(pgrep -f '^(/[^ ]*/)?swaybg( |$)')
+[[ -n $old ]] && { sleep 1; xargs kill <<<"$old"; } 2>/dev/null &
+exec swaybg "${shown[@]}"

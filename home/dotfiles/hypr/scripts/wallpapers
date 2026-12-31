@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Lists the wallpapers for the picker in the bar and makes their thumbnails.
+
+Prints one line per item, with tabs between the fields:
+  current <path>                          the one in use
+  own     <path> <display>                the one of a display that has its own
+  image   <path> <folder> <thumbnail>     every wallpaper, then
+  listed                                  once that is all of them, and
+  ready   <path>                          for each thumbnail as soon as it exists
+"""
+import hashlib
+import os
+import subprocess
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+PICTURES = Path.home() / "Pictures"
+FOLDERS = [*sorted(p for p in (PICTURES / "Wallpapers").glob("*") if p.is_dir()), PICTURES / "Wallpaper Engine Stills"]
+KINDS = {".png", ".jpg", ".jpeg", ".webp"}
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wallpaper-thumbs"
+SIZE = "480x300"
+
+
+def say(*fields):
+    print(*fields, sep="\t", flush=True)
+
+
+def make(image, thumb):
+    if thumb.exists() and thumb.stat().st_mtime >= image.stat().st_mtime:
+        return True
+    part = thumb.with_suffix(f".{os.getpid()}.part")
+    done = subprocess.run(
+        ["magick", f"{image}[0]", "-thumbnail", f"{SIZE}^", "-gravity", "center", "-extent", SIZE,
+         "-quality", "84", f"jpg:{part}"],
+        stderr=subprocess.DEVNULL,
+    )
+    if done.returncode:
+        part.unlink(missing_ok=True)
+        return False
+    part.replace(thumb)
+    return True
+
+
+CACHE.mkdir(parents=True, exist_ok=True)
+say("current", (Path.home() / ".config/hypr/wallpaper-current").resolve())
+for link in sorted((Path.home() / ".config/hypr/wallpaper-on").glob("*")):
+    if link.exists():
+        say("own", link.resolve(), link.name)
+images = {}
+for folder in FOLDERS:
+    if not folder.is_dir():
+        continue
+    for image in sorted(folder.iterdir(), key=lambda p: p.name.lower()):
+        # A tab or line break in a name would break the list.
+        if image.suffix.lower() in KINDS and image.is_file() and not set("\t\n") & set(image.name):
+            images[image] = CACHE / (hashlib.md5(str(image).encode()).hexdigest() + ".jpg")
+            say("image", image, folder.name, images[image])
+say("listed")
+with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) // 2)) as pool:
+    jobs = {pool.submit(make, image, thumb): image for image, thumb in images.items()}
+    for job in as_completed(jobs):
+        if job.result():
+            say("ready", jobs[job])
