@@ -21,3 +21,12 @@ local function workspace_swipe(direction, workspace)
 end
 workspace_swipe("left", "r-1")
 workspace_swipe("right", "r+1")
+
+-- Four fingers down show all windows, and up leave them again.
+for direction, action in pairs({ down = "toggle", up = "close" }) do
+  hl.gesture({
+    fingers = 4,
+    direction = direction,
+    action = function() hl.exec_cmd("qs -c bar ipc call overview " .. action) end,
+  })
+end
