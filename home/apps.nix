@@ -39,6 +39,8 @@ in
     mise
     lazydocker
     shellcheck
+    nixd
+    nixfmt
     dotnet
     postman
 
