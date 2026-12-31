@@ -1,4 +1,7 @@
 { pkgs, ... }:
+let
+  fastfetchApple = "fastfetch -c config.jsonc --logo-type kitty-direct --logo-width 34 --logo-height 17 --logo ${./dotfiles/fastfetch/nix-apple.png}";
+in
 {
   programs = {
     zsh = {
@@ -28,6 +31,8 @@
       shellAliases = {
         fastfetch1 = "fastfetch -c minimal.jsonc";
         fastfetch2 = "fastfetch -c config.jsonc";
+        fastfetch3 = "fastfetch -c config.jsonc --logo-type kitty-direct --logo-width 34 --logo-height 17 --logo ${pkgs.nixos-icons}/share/icons/hicolor/512x512/apps/nix-snowflake.png";
+        fastfetch4 = fastfetchApple;
         update = "rebuild";
         upgrade = "sudo aurora-update";
       };
@@ -56,7 +61,13 @@
           fi
         }
 
-        [[ -o interactive && -z $TMUX ]] && fastfetch -c minimal.jsonc
+        if [[ -o interactive && -z $TMUX ]]; then
+          if [[ -n $KITTY_WINDOW_ID || $TERM_PROGRAM == ghostty ]]; then
+            ${fastfetchApple}
+          else
+            fastfetch -c minimal.jsonc
+          fi
+        fi
       '';
     };
 
