@@ -155,6 +155,13 @@ in
     noto-fonts
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
+    inter
+    (callPackage ./pkgs/google-sans.nix { })
+  ];
+  # Interface text. Noto Sans has the scripts that Google Sans lacks.
+  fonts.fontconfig.defaultFonts.sansSerif = lib.mkBefore [
+    "Google Sans"
+    "Noto Sans"
   ];
 
   # keyd replaces the laptop keyboard with a virtual one. Mark it as built in,
