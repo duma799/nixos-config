@@ -15,26 +15,21 @@ let
   seeds = [
     "hypr/colors.lua"
     "hypr/hyprlock.conf"
-    "waybar/colors.css"
-    "waybar/notch-left.svg"
-    "waybar/notch-right.svg"
     "kitty/theme.conf"
-    "mako/config"
     "fuzzel/fuzzel.ini"
     "btop/btop.conf"
-    "quickshell/menus/colors.json"
+    "quickshell/bar/colors.json"
+    "quickshell/bar/workspaces.json"
   ];
 in
 {
   xdg.configFile = {
     "hypr" = linkDir "hypr";
-    "waybar" = linkDir "waybar";
     "quickshell" = linkDir "quickshell";
     "matugen" = linkDir "matugen";
     "kitty" = linkDir "kitty";
     "ghostty" = linkDir "ghostty";
     "foot" = linkDir "foot";
-    "fuzzel/launcher.ini".source = dot + "/fuzzel/launcher.ini";
 
     "hypr/nix-env.lua".text = ''
       hl.env("QML_IMPORT_PATH", "${pkgs.qt6.qt5compat}/lib/qt-6/qml")
@@ -57,10 +52,6 @@ in
           run cp -rT --no-preserve=mode ${dot}/seed/$f "$cfg/$f"
         fi
       done
-      if [ ! -f "$cfg/waybar/workspaces.jsonc" ] || [ -L "$cfg/waybar/workspaces.jsonc" ]; then
-        run rm -f "$cfg/waybar/workspaces.jsonc"
-        run sh -c 'echo "{}" > "$1"' _ "$cfg/waybar/workspaces.jsonc"
-      fi
     '';
 
     file =
@@ -87,12 +78,11 @@ in
     };
 
     packages = with pkgs; [
-      waybar
-      mako
       fuzzel
       hypridle
       hyprpicker
       hyprpolkitagent
+      hyprsunset
       quickshell
       matugen
       swaybg

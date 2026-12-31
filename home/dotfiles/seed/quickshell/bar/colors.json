@@ -1,0 +1,11 @@
+{
+  "bar": "#0c2236",
+  "highest": "#163b5f",
+  "fg": "#dcebfe",
+  "fgDim": "#9cc3e8",
+  "outline": "#1f5385",
+  "primary": "#73affc",
+  "onPrimary": "#091725",
+  "warn": "#d7bde4",
+  "error": "#ffb4ab"
+}

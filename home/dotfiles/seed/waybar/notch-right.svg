@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="41" height="37" viewBox="0 -2 41 37">
-  <!-- 3 px of solid fill on the flat side and 2 px above overlap the bar background,
-       so no seam shows at fractional scales. -->
-  <path fill="#0c0e13"
-        d="M41 -2 H0 V0 C6.6 0 14.02 5 16.5 11.12 L21.73 24.03 C24.17 30.06 31.49 35 38 35 H41 Z"/>
-</svg>

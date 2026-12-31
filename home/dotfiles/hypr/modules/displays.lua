@@ -6,7 +6,7 @@ local M = {}
 local BUILTIN = settings.builtin
 local MAIN = settings.workspaces.main
 local SECOND = settings.workspaces.builtin
-local WAYBAR_FILE = helpers.home .. "/.config/waybar/workspaces.jsonc"
+local BAR_FILE = helpers.home .. "/.config/quickshell/bar/workspaces.json"
 
 hl.config({ xwayland = { force_zero_scaling = true } })
 for _, output in ipairs(settings.outputs) do
@@ -26,7 +26,7 @@ function M.external_monitor(gone)
   end
 end
 
-local function waybar_entry(monitor, range)
+local function entry(monitor, range)
   local ids = {}
   for id = range.first, range.last do
     ids[#ids + 1] = id
@@ -34,37 +34,17 @@ local function waybar_entry(monitor, range)
   return string.format('"%s": [%s]', monitor, table.concat(ids, ", "))
 end
 
-local WAYBAR_TEMPLATE = [[
-{
-  "hyprland/workspaces": {
-    "format": "",
-    "on-click": "activate",
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
-    "all-outputs": false,
-    "persistent-workspaces": { %s }
-  }
-}
-]]
-
-local waybar_state
-
-local function update_waybar(external)
-  local state = external or "solo"
-  if state == waybar_state then return end
-  waybar_state = state
-
-  local entries = { waybar_entry(external or BUILTIN, MAIN) }
+-- Tells the bar which workspaces to always show on which monitor.
+local function update_bar(external)
+  local entries = { entry(external or BUILTIN, MAIN) }
   if external then
-    entries[2] = waybar_entry(BUILTIN, SECOND)
+    entries[2] = entry(BUILTIN, SECOND)
   end
 
-  local file = io.open(WAYBAR_FILE .. ".tmp", "w")
+  local file = io.open(BAR_FILE, "w")
   if not file then return end
-  file:write(string.format(WAYBAR_TEMPLATE, table.concat(entries, ", ")))
+  file:write("{ " .. table.concat(entries, ", ") .. " }\n")
   file:close()
-  os.rename(WAYBAR_FILE .. ".tmp", WAYBAR_FILE)
-  hl.exec_cmd("pkill -USR2 -f '^(/[^ ]*/)?waybar( |$)'")
 end
 
 local function shows(monitor_name, range)
@@ -124,7 +104,7 @@ local function arrange(gone, focus_external)
     end
   end
 
-  update_waybar(external)
+  update_bar(external)
 end
 
 local function arrange_soon(gone, focus_external)
@@ -134,13 +114,6 @@ end
 hl.on("monitor.added", function() arrange_soon(nil, true) end)
 hl.on("monitor.removed", function(monitor) arrange_soon(monitor and monitor.name) end)
 hl.on("config.reloaded", function() arrange_soon() end)
-hl.on("hyprland.start", function()
-  arrange_soon(nil, true)
-  -- Once more when Waybar is up, so it reads the final workspace list.
-  hl.timer(function()
-    waybar_state = nil
-    arrange()
-  end, { timeout = 4000, type = "oneshot" })
-end)
+hl.on("hyprland.start", function() arrange_soon(nil, true) end)
 
 return M

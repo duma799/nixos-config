@@ -53,11 +53,16 @@ end)
 bind("SUPER + SPACE", scripts .. "app-launcher")
 bind("SUPER + ALT + R", scripts .. "app-launcher")
 bind("SUPER + SHIFT + code:201", scripts .. "app-launcher")
+bind("SUPER + I", "qs -c bar ipc call control toggle")
+bind("SUPER + ALT + C", "qs -c bar ipc call control toggle")
+bind("SUPER + SHIFT + I", "qs -c bar ipc call settings toggle")
+bind("SUPER + ALT + W", "qs -c bar ipc call overview toggle")
+bind("XF86LaunchA", "qs -c bar ipc call overview toggle")   -- F3 on a Mac keyboard
 bind("SUPER + RETURN", scripts .. "power-menu")
 bind("SUPER + ESCAPE", scripts .. "power-menu")
 bind("XF86PowerOff", scripts .. "power-menu", LOCKED)
 bind("SUPER + SHIFT + P", scripts .. "preset")
-bind("SUPER + SHIFT + W", helpers.home .. "/.local/bin/wallpaper-picker")
+bind("SUPER + SHIFT + W", scripts .. "pick-wallpaper")
 
 -- Session
 
@@ -68,7 +73,7 @@ bind("SUPER + CTRL + I", scripts .. "toggle-idle")
 -- Docked, closing the lid leaves the session open on the external monitor.
 bind("switch:on:" .. hardware.lid_switch, function()
   if not displays.external_monitor() then
-    hl.exec_cmd("pidof hyprlock || hyprlock --grace 0 --immediate-render")
+    hl.exec_cmd(scripts .. "lock")
   end
 end, LOCKED)
 
@@ -198,12 +203,18 @@ end)
 
 -- Notifications
 
-bind("SUPER + comma", "makoctl invoke || makoctl dismiss")
-bind("SUPER + ALT + comma", "makoctl dismiss")
-bind("SUPER + SHIFT + code:59", "makoctl dismiss --all")
-bind("SUPER + ALT + N", "makoctl restore")
-bind("SUPER + SHIFT + ALT + comma", "makoctl restore")
-bind("SUPER + CTRL + ALT + comma", "makoctl mode -t do-not-disturb")
+local function notifications(action)
+  return scripts .. "notifications " .. action
+end
+
+bind("SUPER + comma", notifications("invoke"))
+bind("SUPER + ALT + comma", notifications("dismiss"))
+bind("SUPER + SHIFT + code:59", notifications("dismissAll"))
+bind("SUPER + ALT + N", notifications("restore"))
+bind("SUPER + SHIFT + ALT + comma", notifications("restore"))
+bind("SUPER + CTRL + ALT + comma", notifications("toggleQuiet"))
+-- F19, sent by keyd for the Do Not Disturb key (F6).
+bind("code:197", notifications("toggleQuiet"))
 
 -- Screenshots and recording
 
@@ -218,27 +229,25 @@ bind("SUPER + PRINT", "hyprpicker -a")
 -- Keyboard layout
 
 local next_layout = "hyprctl switchxkblayout all next"
-bind("SUPER + I", next_layout)
-bind("SUPER + SHIFT + I", "hyprctl switchxkblayout all prev")
 bind("CTRL + SPACE", next_layout)
 -- F18, sent by keyd when fn (Globe) is tapped.
 bind("code:196", next_layout)
 
 -- Volume, brightness, media
 
-bind("XF86AudioRaiseVolume", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", LOCKED_REPEAT)
-bind("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", LOCKED_REPEAT)
-bind("ALT + XF86AudioRaiseVolume", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+", LOCKED_REPEAT)
-bind("ALT + XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-", LOCKED_REPEAT)
-bind("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", LOCKED)
-bind("XF86AudioMicMute", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", LOCKED)
+bind("XF86AudioRaiseVolume", scripts .. "volume up", LOCKED_REPEAT)
+bind("XF86AudioLowerVolume", scripts .. "volume down", LOCKED_REPEAT)
+bind("ALT + XF86AudioRaiseVolume", scripts .. "volume up 1", LOCKED_REPEAT)
+bind("ALT + XF86AudioLowerVolume", scripts .. "volume down 1", LOCKED_REPEAT)
+bind("XF86AudioMute", scripts .. "volume mute", LOCKED)
+bind("XF86AudioMicMute", scripts .. "volume mic", LOCKED)
 
-bind("XF86MonBrightnessUp", "brightnessctl -e4 -n2 set 5%+", LOCKED_REPEAT)
-bind("XF86MonBrightnessDown", "brightnessctl -e4 -n2 set 5%-", LOCKED_REPEAT)
-bind("ALT + XF86MonBrightnessUp", "brightnessctl set 1%+", LOCKED_REPEAT)
-bind("ALT + XF86MonBrightnessDown", "brightnessctl set 1%-", LOCKED_REPEAT)
-bind("SHIFT + XF86MonBrightnessUp", "brightnessctl set 100%", LOCKED)
-bind("SHIFT + XF86MonBrightnessDown", "brightnessctl set 1%", LOCKED)
+bind("XF86MonBrightnessUp", scripts .. "brightness -e4 -n2 set 5%+", LOCKED_REPEAT)
+bind("XF86MonBrightnessDown", scripts .. "brightness -e4 -n2 set 5%-", LOCKED_REPEAT)
+bind("ALT + XF86MonBrightnessUp", scripts .. "brightness set 1%+", LOCKED_REPEAT)
+bind("ALT + XF86MonBrightnessDown", scripts .. "brightness set 1%-", LOCKED_REPEAT)
+bind("SHIFT + XF86MonBrightnessUp", scripts .. "brightness set 100%", LOCKED)
+bind("SHIFT + XF86MonBrightnessDown", scripts .. "brightness set 1%", LOCKED)
 
 local backlight = "brightnessctl -d '" .. hardware.keyboard_backlight .. "' set "
 bind("XF86KbdBrightnessUp", backlight .. "10%+", LOCKED_REPEAT)
@@ -260,6 +269,7 @@ bind("XF86Eject", "eject", LOCKED)
 for _, key in ipairs({ "A", "B", "C", "D", "F", "G", "H", "K", "N", "O", "P", "R", "S", "T", "V", "X", "Y", "Z" }) do
   bind("SUPER + " .. key, app_keys.shortcut("CTRL", key))
 end
+bind("SUPER + SHIFT + R", app_keys.shortcut("CTRL SHIFT", "R"))
 bind("SUPER + SHIFT + T", app_keys.shortcut("CTRL SHIFT", "T"))
 bind("SUPER + SHIFT + Z", app_keys.shortcut("CTRL SHIFT", "Z"))
 bind("SUPER + W", app_keys.close_tab)

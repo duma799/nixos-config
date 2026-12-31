@@ -1,8 +1,0 @@
-#!/bin/sh
-pos=$(hyprctl cursorpos | tr -d ' ')
-x=${pos%,*} y=${pos#*,}
-call() { qs -c menus ipc call menus toggle "$1" "${x:-0}" "${y:-0}" >/dev/null 2>&1; }
-call "$1" && exit 0
-uwsm app -- qs -c menus >/dev/null 2>&1 &
-for _ in 1 2 3 4 5 6 7 8 9 10; do sleep 0.2; call "$1" && exit 0; done
-exit 1

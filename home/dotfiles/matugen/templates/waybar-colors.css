@@ -1,8 +1,0 @@
-@define-color bar_bg {{colors.surface_container_lowest.default.hex}};
-@define-color fg {{colors.on_surface.default.hex}};
-@define-color fg_dim {{colors.on_surface_variant.default.hex}};
-@define-color accent {{colors.secondary.default.hex}};
-@define-color primary {{colors.primary.default.hex}};
-@define-color warn {{colors.tertiary.default.hex}};
-@define-color error {{colors.error.default.hex}};
-@define-color tooltip_bg {{colors.surface_container.default.hex}};

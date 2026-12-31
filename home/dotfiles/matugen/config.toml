@@ -1,18 +1,5 @@
 [config]
 
-[templates.waybar]
-input_path = "~/.config/matugen/templates/waybar-colors.css"
-output_path = "~/.config/waybar/colors.css"
-
-[templates.notch-left]
-input_path = "~/.config/matugen/templates/notch-left.svg"
-output_path = "~/.config/waybar/notch-left.svg"
-
-[templates.notch-right]
-input_path = "~/.config/matugen/templates/notch-right.svg"
-output_path = "~/.config/waybar/notch-right.svg"
-post_hook = "pkill -f '^(/[^ ]*/)?waybar( |$)'; uwsm app -- waybar >/dev/null 2>&1 &"
-
 [templates.hyprland]
 input_path = "~/.config/matugen/templates/hyprland-colors.lua"
 output_path = "~/.config/hypr/colors.lua"
@@ -21,11 +8,6 @@ post_hook = "hyprctl reload >/dev/null"
 [templates.hyprlock]
 input_path = "~/.config/matugen/templates/hyprlock.conf"
 output_path = "~/.config/hypr/hyprlock.conf"
-
-[templates.mako]
-input_path = "~/.config/matugen/templates/mako"
-output_path = "~/.config/mako/config"
-post_hook = "makoctl reload"
 
 [templates.fuzzel]
 input_path = "~/.config/matugen/templates/fuzzel.ini"
@@ -42,7 +24,7 @@ output_path = "~/.vscode/extensions/local.wallpaper-1.0.0/themes/wallpaper.json"
 
 [templates.quickshell]
 input_path = "~/.config/matugen/templates/quickshell-colors.json"
-output_path = "~/.config/quickshell/menus/colors.json"
+output_path = "~/.config/quickshell/bar/colors.json"
 
 [templates.obsidian]
 input_path = "~/.config/matugen/templates/obsidian.css"
