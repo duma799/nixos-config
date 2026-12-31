@@ -79,6 +79,14 @@ in
     displayManager.defaultSession = "hyprland-uwsm";
     keyd = {
       enable = true;
+      # keyd leaves out keys it does not know, such as Do Not Disturb (F6). It
+      # comes through as F19, which Hyprland binds.
+      package = pkgs.keyd.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/device.c --replace-fail \
+            "case KEY_FN:  " "case 0x24f: ev.code = KEYD_F19; break; case KEY_FN:  "
+        '';
+      });
       keyboards.default = {
         ids = [ "*" ];
         settings = {
