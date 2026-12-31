@@ -49,7 +49,13 @@ in
       enable = true;
       withUWSM = true;
     };
-    hyprlock.enable = true;
+    hyprlock = {
+      enable = true;
+      # Touch ID after the lid was closed, see the patch.
+      package = pkgs.hyprlock.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./pkgs/hyprlock-reader.patch ];
+      });
+    };
     zsh.enable = true;
     nix-ld = {
       enable = true;

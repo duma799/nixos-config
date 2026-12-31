@@ -1,0 +1,150 @@
+Look for the fingerprint reader again when it went away.
+
+A reader below the lid is taken away while the lid is closed, and libfprint
+brings it back as another device. hyprlock kept the old one and gave up, so
+Touch ID was dead after opening the lid. It also crashed at the end, as the
+device was not let go before the connection to D-Bus.
+
+diff -ru a/src/auth/Fingerprint.cpp b/src/auth/Fingerprint.cpp
+--- a/src/auth/Fingerprint.cpp
++++ b/src/auth/Fingerprint.cpp
+@@ -99,8 +99,11 @@
+             return;
+         Log::logger->log(Log::INFO, "fprint: PrepareForSleep (start: {})", start);
+         m_sDBUSState.sleeping = start;
+-        if (!m_sDBUSState.sleeping && !m_sDBUSState.verifying)
+-            startVerify();
++        // The reader may have been away and be another device now.
++        if (!m_sDBUSState.sleeping) {
++            m_sDBUSState.missed = 0;
++            reconnect();
++        }
+     });
+ }
+ 
+@@ -125,8 +128,32 @@
+ }
+ 
+ void CFingerprint::terminate() {
+-    if (!m_sDBUSState.abort)
+-        releaseDevice();
++    m_sDBUSState.terminated = true;
++    releaseDevice();
++}
++
++// A reader can go away, as one below a closed lid does, and it comes back as another
++// device. The old one has to be released before that.
++void CFingerprint::reconnect() {
++    // When entering sleep, the wake signal will do this.
++    if (m_sDBUSState.terminated || m_sDBUSState.sleeping)
++        return;
++    releaseDevice();
++    startVerify();
++}
++
++void CFingerprint::reconnectLater() {
++    if (m_sDBUSState.reconnecting)
++        return;
++    m_sDBUSState.reconnecting = true;
++    g_pHyprlock->addTimer(
++        std::chrono::milliseconds(m_sDBUSState.missed++ < 20 ? 500 : 3000),
++        [](ASP<CTimer> self, void* data) {
++            const auto PFINGERPRINT                 = (CFingerprint*)data;
++            PFINGERPRINT->m_sDBUSState.reconnecting = false;
++            PFINGERPRINT->reconnect();
++        },
++        this);
+ }
+ 
+ bool CFingerprint::createDeviceProxy() {
+@@ -221,9 +248,11 @@
+             m_sPrompt = "Remove your finger and try again";
+             break;
+         case MATCH_DISCONNECTED:
+-            m_sFailureReason   = "Fingerprint device disconnected";
+-            m_sDBUSState.abort = true;
+-            break;
++            stopVerify();
++            m_sPrompt = "";
++            g_pHyprlock->enqueueForceUpdateTimers();
++            reconnectLater();
++            return;
+     }
+ 
+     if (!authenticated && !retry)
+@@ -231,27 +260,32 @@
+     else if (retry)
+         g_pHyprlock->enqueueForceUpdateTimers();
+ 
+-    if (done || m_sDBUSState.abort)
++    if (done)
+         m_sDBUSState.done = true;
+ }
+ 
+ void CFingerprint::claimDevice() {
+     const auto currentUser = ""; // Empty string means use the caller's id.
+     m_sDBUSState.device->callMethodAsync("Claim").onInterface(DEVICE).withArguments(currentUser).uponReplyInvoke([this](std::optional<sdbus::Error> e) {
+-        if (e)
++        if (e) {
+             Log::logger->log(Log::WARN, "fprint: could not claim device, {}", e->what());
+-        else {
++            reconnectLater();
++        } else {
+             Log::logger->log(Log::INFO, "fprint: claimed device");
++            m_sDBUSState.missed = 0;
+             startVerify();
+         }
+     });
+ }
+ 
+ void CFingerprint::startVerify(bool isRetry) {
+-    m_sDBUSState.verifying = true;
++    if (m_sDBUSState.terminated)
++        return;
+     if (!m_sDBUSState.device) {
+-        if (!createDeviceProxy())
++        if (!createDeviceProxy()) {
++            reconnectLater();
+             return;
++        }
+ 
+         claimDevice();
+         return;
+@@ -276,7 +310,6 @@
+ }
+ 
+ bool CFingerprint::stopVerify() {
+-    m_sDBUSState.verifying = false;
+     if (!m_sDBUSState.device)
+         return false;
+     try {
+diff -ru a/src/auth/Fingerprint.hpp b/src/auth/Fingerprint.hpp
+--- a/src/auth/Fingerprint.hpp
++++ b/src/auth/Fingerprint.hpp
+@@ -26,11 +26,12 @@
+     struct SDBUSState {
+         std::unique_ptr<sdbus::IProxy> device;
+ 
+-        bool                           abort     = false;
+-        bool                           done      = false;
+-        int                            retries   = 0;
+-        bool                           sleeping  = false;
+-        bool                           verifying = false;
++        bool                           done         = false;
++        int                            retries      = 0;
++        bool                           sleeping     = false;
++        bool                           terminated   = false;
++        bool                           reconnecting = false; // a timer for it is set
++        int                            missed       = 0;     // times it was not there
+     } m_sDBUSState;
+ 
+     std::string m_sFingerprintReady;
+@@ -44,6 +45,8 @@
+     bool        createDeviceProxy();
+     void        claimDevice();
+     void        startVerify(bool isRetry = false);
++    void        reconnect();
++    void        reconnectLater();
+     bool        stopVerify();
+     bool        releaseDevice();
+ };
