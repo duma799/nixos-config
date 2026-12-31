@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# volume up|down [percent], volume mute, volume mic
+sink=@DEFAULT_AUDIO_SINK@
+kind=volume
+case "$1" in
+  up) wpctl set-mute "$sink" 0; wpctl set-volume -l 1.0 "$sink" "${2:-5}%+" ;;
+  down) wpctl set-volume "$sink" "${2:-5}%-" ;;
+  mute) wpctl set-mute "$sink" toggle ;;
+  mic) wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; kind=microphone ;;
+  *) echo "usage: volume up|down [percent] | mute | mic" >&2; exit 1 ;;
+esac
+exec qs -c bar ipc call osd display "$kind" 2>/dev/null
