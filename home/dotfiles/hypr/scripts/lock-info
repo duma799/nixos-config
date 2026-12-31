@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# What the lock screen shows besides the time, see hyprlock.conf. Prints a space
+# for what there is not, as hyprlock can keep the old text when it gets nothing.
+escape() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
+short() { local text; IFS= read -r text; ((${#text} > 34)) && text="${text:0:33}…"; printf '%s\n' "$text" | escape; }
+playing() { [[ $(playerctl status 2>/dev/null) =~ ^(Playing|Paused)$ ]]; }
+
+info() {
+  case "$1" in
+    battery)
+      for supply in /sys/class/power_supply/*; do
+        [[ $(<"$supply/type") == Battery && -r $supply/capacity ]] || continue
+        level=$(<"$supply/capacity")
+        icons=(󰂎 󰁺 󰁻 󰁼 󰁽 󰁾 󰁿 󰂀 󰂁 󰂂 󰁹)
+        icon=${icons[level / 10]}
+        [[ $(<"$supply/status") == Charging ]] && icon=󰂄
+        echo "$icon  $level%"
+        break
+      done 2>/dev/null
+      ;;
+    notifications)
+      count=$(qs -c bar ipc call notifications count 2>/dev/null)
+      icon=󰂚
+      [[ $(qs -c bar ipc call notifications isQuiet 2>/dev/null) == true ]] && icon=󰂛
+      if [[ $count =~ ^[1-9][0-9]*$ ]]; then echo "$icon  $count"; elif [[ $icon == 󰂛 ]]; then echo "$icon"; fi
+      ;;
+    title) playing && playerctl metadata title 2>/dev/null | short ;;
+    artist) playing && playerctl metadata artist 2>/dev/null | short ;;
+    previous) playing && echo 󰒮 ;;
+    next) playing && echo 󰒭 ;;
+    play) playing && { [[ $(playerctl status) == Playing ]] && echo 󰏤 || echo 󰐊; } ;;
+    cover)
+      # Only covers that are already on this computer
+      url=$(playing && playerctl metadata mpris:artUrl 2>/dev/null)
+      [[ $url == file://* ]] || return
+      file=$(python3 -Ic 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${url#file://}")
+      [[ -f $file ]] && echo "$file"
+      ;;
+  esac
+}
+
+text=$(info "$1")
+if [[ -z $text && $1 == cover ]]; then
+  # A transparent picture takes the last cover away.
+  text="${XDG_RUNTIME_DIR:-/tmp}/lock-no-cover.png"
+  [[ -f $text ]] || magick -size 8x8 xc:none "$text"
+fi
+printf '%s\n' "${text:- }"

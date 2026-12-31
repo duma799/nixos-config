@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+pidof hyprlock || exec hyprlock --grace 0 --immediate-render
