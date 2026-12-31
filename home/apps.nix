@@ -13,7 +13,7 @@ let
   webapp = name: url: extra: {
     inherit name;
     exec = "chromium --app=${url} ${extra}";
-    icon = "chromium";
+    icon = pkgs.lib.toLower (builtins.replaceStrings [ " " ] [ "-" ] name); # from pkgs/app-icons.nix
     terminal = false;
     categories = [ "Network" ];
   };
@@ -53,6 +53,7 @@ in
     (callPackage ../pkgs/grok-cli.nix { })
 
     (callPackage ../pkgs/claude-desktop.nix { })
+    (callPackage ../pkgs/app-icons.nix { })
     obsidian
     telegram-desktop
     vesktop
@@ -81,6 +82,41 @@ in
     "Google Photos" = webapp "Google Photos" "https://photos.google.com" "";
     "Google Messages" = webapp "Google Messages" "https://messages.google.com/web/conversations" "";
     "Google Contacts" = webapp "Google Contacts" "https://contacts.google.com" "";
+    # Shadows the package's zen-beta.desktop to drop "(Beta)" from the name.
+    zen-beta = {
+      name = "Zen Browser";
+      genericName = "Web Browser";
+      exec = "zen-beta --name zen-beta %U";
+      icon = "zen-browser";
+      categories = [
+        "Network"
+        "WebBrowser"
+      ];
+      mimeType = [
+        "text/html"
+        "text/xml"
+        "application/xhtml+xml"
+        "application/vnd.mozilla.xul+xml"
+        "x-scheme-handler/http"
+        "x-scheme-handler/https"
+      ];
+      startupNotify = true;
+      settings.StartupWMClass = "zen-beta";
+      actions = {
+        new-window = {
+          name = "New Window";
+          exec = "zen-beta --new-window %U";
+        };
+        new-private-window = {
+          name = "New Private Window";
+          exec = "zen-beta --private-window %U";
+        };
+        profile-manager-window = {
+          name = "Profile Manager";
+          exec = "zen-beta --ProfileManager";
+        };
+      };
+    };
     Spotify = {
       name = "Spotify";
       exec = "psst-gui %U";
