@@ -76,10 +76,7 @@ in
 
   services = {
     xserver.xkb.layout = "us,ru";
-    displayManager = {
-      defaultSession = "hyprland-uwsm";
-      plasma-login-manager.settings.Greeter.PreselectedSession = "hyprland-uwsm.desktop";
-    };
+    displayManager.defaultSession = "hyprland-uwsm";
     keyd = {
       enable = true;
       keyboards.default = {
@@ -113,12 +110,7 @@ in
   };
 
   systemd = {
-    services = {
-      plasmalogin.serviceConfig.ExecStartPre = [
-        "-+${pkgs.gnused}/bin/sed -i -E '/^(LastLoggedIn)?Session=/d' /var/lib/plasmalogin/state.conf"
-      ];
-      aurora-kbd-light.environment.AURORA_KBD_LIGHT_IDLE_SECONDS = "31536000";
-    };
+    services.aurora-kbd-light.environment.AURORA_KBD_LIGHT_IDLE_SECONDS = "31536000";
     user.services.hypridle = lib.mkIf config.services.hypridle.enable {
       unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
     };
@@ -164,14 +156,23 @@ in
     "Noto Sans"
   ];
 
-  # keyd replaces the laptop keyboard with a virtual one. Mark it as built in,
-  # or the touchpad stays active while typing.
-  environment.etc."libinput/local-overrides.quirks".text = ''
-    [keyd virtual keyboard]
-    MatchUdevType=keyboard
-    MatchName=keyd virtual keyboard
-    AttrKeyboardIntegration=internal
-  '';
+  environment.etc = {
+    # The login screen starts on this session. It has to be in this file: the
+    # Plasma default in the package overrides plasma-login-manager.settings.
+    "plasmalogin.conf".text = ''
+      [Greeter]
+      PreselectedSession=${config.services.displayManager.defaultSession}.desktop
+    '';
+
+    # keyd replaces the laptop keyboard with a virtual one. Mark it as built in,
+    # or the touchpad stays active while typing.
+    "libinput/local-overrides.quirks".text = ''
+      [keyd virtual keyboard]
+      MatchUdevType=keyboard
+      MatchName=keyd virtual keyboard
+      AttrKeyboardIntegration=internal
+    '';
+  };
 
   environment.systemPackages = with pkgs; [
     rebuild
