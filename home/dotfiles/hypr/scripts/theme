@@ -1,4 +1,52 @@
 #!/usr/bin/env bash
+# Colors everything after the wallpaper, or after the accent color that was
+# chosen in the control center.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/appearance.json"
+setting() { jq -er --arg default "$2" ".$1 // \$default" "$state" 2>/dev/null || echo "$2"; }
+mode=$(setting mode dark)
+colors=$(setting colors vivid)
+accent=$(setting accent "")
+font=$(setting font "Google Sans")
+clock=\$TIME; [[ $(jq .clock24 "$state" 2>/dev/null) == false ]] && clock=\$TIME12   # for hyprlock
+
+# Soft has nearly gray backgrounds, the others get theirs from the accent color.
+scheme="scheme-tonal-spot"
+soft=false
+case "$colors" in
+  soft) soft=true ;;
+  mono) scheme="scheme-monochrome" ;;
+esac
+# Mono is made of grays around the chosen one, with text that can be read on it.
+shade=$(setting shade 13)
+[[ $shade =~ ^[0-9]+$ ]] || shade=13
+if [[ $colors != mono ]]; then
+  mono=false
+else
+  mono=true
+  if ((shade < 45)); then
+    mode=dark
+    step=$((shade < 30 ? 10 : -10))   # away from the text near the middle
+    levels=(bar "$shade" highest $((shade + step)) outline $((shade + step * 2)) fg $((93 + shade / 6))
+      fgDim $((70 + shade / 2)) primary $((72 + shade / 2)) onPrimary 6)
+  else
+    mode=light
+    step=$((shade < 60 ? 9 : -9))
+    levels=(bar "$shade" highest $((shade + step)) outline $((shade + step * 2)) fg $(((shade - 45) / 4))
+      fgDim $(((shade - 45) * 2 / 3)) primary $((shade > 85 ? 40 : shade - 45)) onPrimary 98)
+  fi
+fi
+custom="\"soft\": $soft, \"mono\": $mono, \"clock\": \"$clock\", \"font\": $(jq -n --arg font "$font" '$font')"
+for ((i = 0; i < ${#levels[@]}; i += 2)); do
+  level=$((levels[i + 1] > 100 ? 100 : levels[i + 1]))
+  printf -v gray '%02x' $((level * 255 / 100))
+  custom+=", \"gray_${levels[i]}\": \"$gray$gray$gray\""
+done
+options=(-m "$mode" -t "$scheme" --import-json-string "{$custom}" --continue-on-error -q)
+dconf write /org/gnome/desktop/interface/color-scheme "'prefer-$mode'"
+dconf write /org/gnome/desktop/interface/font-name "'${font//\'/} 11'"
+if [[ -n $accent ]]; then
+  exec matugen color hex "$accent" "${options[@]}"
+fi
 img=$(readlink -f "${1:-$HOME/.config/hypr/wallpaper-current}")
 [[ -f $img ]] || { echo "no wallpaper: $img" >&2; exit 1; }
-exec matugen image "$img" -m dark --prefer saturation --continue-on-error -q
+exec matugen image "$img" --prefer saturation "${options[@]}"

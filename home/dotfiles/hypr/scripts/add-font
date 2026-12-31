@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Installs a font file for this user. Prints the name of the font and where it is now.
+file=$1
+fail() { notify-send -a "Fonts" "This font cannot be used" "$1"; exit 1; }
+name=$(basename "$file")
+case "${name,,}" in
+  *.ttf | *.otf | *.ttc) ;;
+  *) fail "It has to be a .ttf, .otf or .ttc file." ;;
+esac
+family=$(fc-scan -f '%{family[0]}\n' "$file" 2>/dev/null | head -n 1)
+[[ -n $family ]] || fail "$name is not a font."
+
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+target="$dir/$name"
+mkdir -p "$dir"
+# Another font with the same file name stays as it is.
+[[ -e $target ]] && ! cmp -s "$file" "$target" && target="$dir/$(date +%s)-$name"
+[[ -e $target ]] || cp --no-preserve=mode "$file" "$target" || fail "$name could not be copied."
+fc-cache "$dir"
+printf '%s\n%s\n' "$family" "$target"

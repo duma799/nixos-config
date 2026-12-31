@@ -1,4 +1,4 @@
-mode = "dark"
+mode = "<* if {{ is_dark_mode }} *>dark<* else *>light<* endif *>"
 background = "{{colors.surface.default.hex}}"
 dark_background = "{{colors.surface_container_lowest.default.hex}}"
 lighter_background = "{{colors.surface_container_high.default.hex}}"

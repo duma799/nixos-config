@@ -27,7 +27,7 @@ hl.config({
     col = { border_active = theme.active_border, border_inactive = theme.inactive_border },
     groupbar = {
       font_size = 12,
-      font_family = "monospace",
+      font_family = theme.font or "Google Sans",
       font_weight_active = "ultraheavy",
       font_weight_inactive = "normal",
       indicator_height = 1,
