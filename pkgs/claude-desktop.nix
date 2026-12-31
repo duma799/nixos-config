@@ -6,14 +6,14 @@
   buildFHSEnv,
 }:
 let
-  version = "20.3155.2";
+  version = "20.10192.1";
 
   unpacked = stdenvNoCC.mkDerivation {
     pname = "claude-desktop-unpacked";
     inherit version;
     src = fetchurl {
       url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${version}_arm64.deb";
-      hash = "sha256-D04pnb/9nOx7yWvjzf2+TwV2+h4kVZ8wyqJ/992zzmc=";
+      hash = "sha256-dCVT/kyLJ0CKVKsC5eA2boo+E1GIlmOW2p5Iz5j0Jz4=";
     };
     nativeBuildInputs = [ dpkg ];
     unpackPhase = "dpkg-deb --fsys-tarfile $src | tar -x --no-same-owner --no-same-permissions";
@@ -71,7 +71,10 @@ buildFHSEnv {
       libxscrnsaver
     ];
 
-  runScript = "${unpacked}/lib/claude-desktop/claude-desktop";
+  # Dialogs open at scale 1 and only then learn the monitor's fractional scale.
+  # When that races with their first resize, they stay stretched and cut off.
+  # Integer scaling is known before the window opens.
+  runScript = "${unpacked}/lib/claude-desktop/claude-desktop --disable-features=WaylandFractionalScaleV1";
 
   extraInstallCommands = ''
     mkdir -p $out/share
