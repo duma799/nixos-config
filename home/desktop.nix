@@ -79,8 +79,8 @@ in
 
     pointerCursor = {
       enable = true;
-      package = pkgs.adwaita-icon-theme;
-      name = "Adwaita";
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
       size = 24;
       gtk.enable = true;
       hyprcursor.enable = true;
@@ -119,6 +119,20 @@ in
     ];
   };
 
+  # Pin GNOME's icons: a Plasma session otherwise rewrites them to breeze-dark.
+  # The font is chosen in the control center, see hypr/scripts/theme.
+  gtk = {
+    enable = true;
+    iconTheme = {
+      package = pkgs.adwaita-icon-theme;
+      name = "Adwaita";
+    };
+  };
+
+  dconf.settings."org/gnome/desktop/interface".icon-theme = "Adwaita";
+
+  # The bar asks for admin passwords itself. This is for when it does not run:
+  # systemctl --user start hyprpolkitagent
   systemd.user.services.hyprpolkitagent = {
     Unit = {
       Description = "Hyprland polkit agent";
