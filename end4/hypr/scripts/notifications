@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec qs -c ii ipc call notifications "$1"

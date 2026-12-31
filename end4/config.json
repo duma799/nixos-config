@@ -1,0 +1,13 @@
+{
+  "appearance": { "wallpaperTheming": { "enableQtApps": false, "enableTerminal": true } },
+  "apps": {
+    "changePassword": "kitty --hold passwd",
+    "taskManager": "kitty --class TUI.float -e btop",
+    "terminal": "kitty",
+    "update": "kitty --hold sudo aurora-update"
+  },
+  "bar": { "topLeftIcon": "distro", "workspaces": { "shown": 5 } },
+  "dock": { "pinnedApps": ["org.gnome.Nautilus", "kitty", "zen-beta"] },
+  "launcher": { "pinnedApps": ["org.gnome.Nautilus", "kitty", "zen-beta"] },
+  "updates": { "enableCheck": false }
+}

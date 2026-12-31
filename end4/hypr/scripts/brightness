@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Sets the brightness and shows it on screen.
+level=$(brightnessctl -m "$@" | cut -d, -f4)
+exec qs -c ii ipc call backlight follow "${level%\%}"

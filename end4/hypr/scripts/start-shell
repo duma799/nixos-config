@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# The first start takes over the current wallpaper. Without this the shell would
+# set its own and open a welcome window.
+state="$HOME/.local/state/quickshell/user"
+if [[ ! -f $state/generated/colors.json ]]; then
+  mkdir -p "$state/generated/wallpaper"
+  echo "welcomed" > "$state/first_run.txt"
+  "$HOME/.config/quickshell/ii/scripts/colors/switchwall.sh" --mode dark \
+    --image "$(readlink -f "$HOME/.config/hypr/wallpaper-current")"
+fi
+# lib/terminate-app-scope.py leaves scopes named quickshell alone.
+exec uwsm app -a quickshell -- qs -c ii

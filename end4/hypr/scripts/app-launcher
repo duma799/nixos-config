@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+qs -c ii ipc call search toggle 2>/dev/null || exec fuzzel
