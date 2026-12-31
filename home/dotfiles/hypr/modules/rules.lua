@@ -28,6 +28,7 @@ rule({
   },
   tag = "+floating-window",
 })
+rule({ match = { class = "qs-settings" }, float = true, center = true, size = { 900, 640 } })
 rule({ match = { tag = "floating-window" }, float = true, center = true, size = { 875, 600 } })
 
 -- Picture-in-picture, top right

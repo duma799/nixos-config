@@ -71,6 +71,14 @@ in
   };
 
   xdg.desktopEntries = {
+    qs-settings = {
+      name = "Settings";
+      comment = "Bar, theme, windows, sound, network and more";
+      exec = "qs -c bar ipc call settings toggle";
+      icon = "${./dotfiles/quickshell/bar/icons/settings.svg}";
+      categories = [ "Settings" ];
+      settings.Keywords = "preferences;options;control;";
+    };
     WhatsApp =
       webapp "WhatsApp" "https://web.whatsapp.com"
         "--user-data-dir=${config.xdg.dataHome}/whatsapp-web --no-first-run --no-default-browser-check";

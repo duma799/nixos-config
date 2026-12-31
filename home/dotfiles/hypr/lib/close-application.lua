@@ -21,6 +21,9 @@ local function is_desktop_shell(class)
   return class:match("^quickshell") or class:match("^org%.quickshell") or class:match("^hyprland")
 end
 
+-- A window of the bar, which has to go on running without it
+local SETTINGS = "qs-settings"
+
 -- Chromium keeps every web app in one process, so only the window is closed.
 local function is_chromium(class)
   return class == "google-chrome" or class == "chromium" or class:match("^chrome%-")
@@ -72,7 +75,7 @@ return function()
   local target = "address:" .. window.address
   local has_pid = window.pid and window.pid > 0
 
-  if is_chromium(class) or not has_pid or has_other_window(window) then
+  if class == SETTINGS or is_chromium(class) or not has_pid or has_other_window(window) then
     hl.dispatch(hl.dsp.window.close({ window = target }))
   elseif DISCORD[class] then
     press_ctrl_q(target)
