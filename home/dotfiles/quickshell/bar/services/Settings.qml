@@ -22,7 +22,7 @@ Singleton {
     { name: "Sound", glyph: "󰕾", words: "volume audio speaker microphone output" },
     { name: "Network", glyph: "󰖩", words: "wifi wi-fi internet ethernet" },
     { name: "Bluetooth", glyph: "󰂯", words: "headphones pair devices" },
-    { name: "Power", glyph: "󰁹", words: "battery saver awake lock" },
+    { name: "Power", glyph: "󰁹", words: "battery saver awake lock sleep idle screen off" },
     { name: "About", glyph: "󰋽", words: "system version kernel memory disk" },
   ]
   property string page: "Appearance"

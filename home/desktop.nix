@@ -15,6 +15,7 @@ let
   seeds = [
     "hypr/colors.lua"
     "hypr/hyprlock.conf"
+    "hypr/own/idle.conf"
     "kitty/theme.conf"
     "fuzzel/fuzzel.ini"
     "btop/btop.conf"
