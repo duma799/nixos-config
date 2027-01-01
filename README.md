@@ -53,8 +53,8 @@ The lower card of the control center changes how everything looks, in sections t
 unfold with a click:
 
 - **Bar**: its shape (split, full, floating, center or bubbles), the edge of the screen
-  it is on, how solid it is, and more items for it, such as the brightness, the weather
-  or the processor (`extras/`). They go to the left of the status icons.
+  it is on, how solid it is, and which items it has, such as the sound, the weather
+  or the processor (`items/`, `extras/`). The Bar page of the settings puts them in order.
 - **Theme**: dark, light or auto (light from sunrise to sunset, see
   `services/Daylight.qml`), the style of the colors, a fixed accent color instead of the
   one from the wallpaper (or, in mono, how black or white it is), and the font. A font
@@ -90,7 +90,30 @@ Everything is also in one window, the settings: Super+Shift+I, the gear in the c
 center, or Settings in the launcher (`settings/`, one file for each page). It has more
 than the control center: the clock and date format, Celsius or Fahrenheit, how long
 pop-ups stay, how warm the night light is, the pinned apps and what this computer is.
-`qs -c bar ipc call settings page Sound` opens a page.
+Keyboard, touchpad, layouts, shortcuts, displays, default apps and when the screen locks are
+there as well. `qs -c bar ipc call settings page Sound` opens a page.
+
+What is chosen there for Hyprland is in `~/.config/hypr/own` (`input`, `displays`,
+`shortcuts`, `idle.conf`) and goes before what the files in this repository say. Delete a
+file there to be back at those. A change of a display is undone after 15 seconds unless it
+is confirmed.
+
+The launcher (Super+Space) finds more than apps: open windows, pages of the settings and
+files, and it works out sums and units (`15% of 80`, `5 km to miles`). `:` in front
+searches emoji. Super+Shift+V has what was copied, texts and pictures, and Enter
+pastes one. A pinned one stays. What a password manager marks as secret is not kept.
+
+A screenshot shows up in the corner for a moment (`osd/Screenshot.qml`), to draw on it with
+satty, copy the text in it, save it, or delete it.
+
+Alt+Space opens a sidebar to ask Claude, ChatGPT or Grok (`assistant/`). It goes through
+their command line tools (`claude`, `codex`, `grok`), so it uses the subscription those are
+signed in to and needs no API key. They can search the web but not run commands or
+see files, see `hypr/scripts/assistant`.
+
+Super+/ shows all shortcuts. The list comes from the texts in `keybinds.lua`.
+
+The bar runs as `bar.service`, which starts it again after a crash.
 
 Super+Shift+W, or Wallpaper in the control center, opens the wallpaper picker. It
 shows the pictures in the folders of `~/Pictures/Wallpapers` and in `~/Pictures/Wallpaper
@@ -120,7 +143,9 @@ The lock screen is hyprlock, made from `matugen/templates/hyprlock.conf` so that
 the colors of the theme. It shows the time, the keyboard layout (click for the next
 one), what is playing with its controls, how many notifications there are, the battery
 and a button for sleep. A picture in `~/.face` appears there and in the control center.
-`hypr/scripts/lock-info` looks these things up.
+`hypr/scripts/lock-info` looks these things up. The login screen is Plasma's, with the
+wallpaper, colors and font of the theme: `hypr/scripts/login-look` puts them into
+`/var/lib/login-screen`, where it can read them.
 
 The bar is laid out once, as if it hung from the top edge. `config/EdgeTransform.qml`
 turns it to the other edges and `items/Upright.qml` turns icons and texts back, so
@@ -138,15 +163,17 @@ a right click.
 | `BarWindow.qml` | where the parts of the bar are in each shape, `BarBackground.qml` what is behind them |
 | `workspaces/` | the workspaces |
 | `items/` | the clock, tray and status icons |
-| `extras/` | items that can be added in the control center |
+| `extras/` | more items, and `Extra.qml`, which loads any of them |
 | `panels/` | what opens, and `Panel.qml`, the card that holds it |
 | `control/` | the control center |
 | `settings/` | the settings window |
 | `notifications/` | the pop-ups and the notification center |
 | `pins/` | the pinned apps |
-| `launcher/` | the app launcher (Super+Space) and the wallpaper picker |
+| `launcher/` | the launcher, the clipboard history and the wallpaper picker |
 | `overview/` | all workspaces with their windows |
-| `dialogs/` | the power menu and the password prompt |
+| `dialogs/` | the power menu, the password prompt and the list of shortcuts |
+| `assistant/` | the sidebar for Claude, ChatGPT and Grok |
+| `osd/` | the pill for the volume and brightness keys, the last screenshot |
 | `services/` | what the parts share: sound, notifications, workspaces, weather and more |
 | `controls/` | buttons, sliders and list rows used in all of them |
 
@@ -177,6 +204,9 @@ Some shortcuts to start with:
 | Super+Space | launcher |
 | Super+I or Super+Alt+C | control center |
 | Super+Shift+I | settings |
+| Super+/ | all shortcuts |
+| Super+Shift+V | what was copied |
+| Alt+Space | ask Claude, ChatGPT or Grok |
 | Super+Alt+W, F3 or four fingers down | all windows |
 | Alt+Q | terminal |
 | Alt+C | close window |
