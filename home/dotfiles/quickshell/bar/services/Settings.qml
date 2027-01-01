@@ -18,7 +18,7 @@ Singleton {
     { name: "Shortcuts", glyph: "󰘳", words: "keys keybinds hotkeys" },
     { name: "Apps", label: "Default Apps", glyph: "󰣆", words: "browser open with pdf files" },
     { name: "Notifications", glyph: "󰂚", words: "do not disturb quiet pop-ups" },
-    { name: "Displays", glyph: "󰍹", words: "monitor brightness night light screen" },
+    { name: "Displays", glyph: "󰍹", words: "monitor brightness night light screen scale resolution arrangement" },
     { name: "Sound", glyph: "󰕾", words: "volume audio speaker microphone output" },
     { name: "Network", glyph: "󰖩", words: "wifi wi-fi internet ethernet" },
     { name: "Bluetooth", glyph: "󰂯", words: "headphones pair devices" },

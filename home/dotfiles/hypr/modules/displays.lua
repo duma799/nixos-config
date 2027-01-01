@@ -1,5 +1,6 @@
 local helpers = require("lib.helpers")
 local settings = require("settings.monitors")
+local own = require("lib.own")("displays")
 
 local M = {}
 
@@ -9,7 +10,22 @@ local SECOND = settings.workspaces.builtin
 local BAR_FILE = helpers.home .. "/.config/quickshell/bar/workspaces.json"
 
 hl.config({ xwayland = { force_zero_scaling = true } })
+local listed = {}
 for _, output in ipairs(settings.outputs) do
+  listed[output.output] = true
+end
+for key in pairs(own) do
+  local name = key:match("^(.+):")
+  if name and not listed[name] then
+    listed[name] = true
+    table.insert(settings.outputs, { output = name, mode = "preferred", position = "0x0", scale = "auto" })
+  end
+end
+for _, output in ipairs(settings.outputs) do
+  -- From the settings: "eDP-1:scale 1.6"
+  for _, key in ipairs({ "mode", "position", "scale" }) do
+    output[key] = own[output.output .. ":" .. key] or output[key]
+  end
   hl.monitor(output)
 end
 
