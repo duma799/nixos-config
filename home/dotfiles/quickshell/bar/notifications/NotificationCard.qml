@@ -17,12 +17,16 @@ Rectangle {
 
   readonly property bool critical: notification.urgency === NotificationUrgency.Critical
   readonly property var buttons: notification.actions.filter(a => a.identifier !== "default" && a.text)
-  // Pictures in the text could be loaded from the internet, so they are cut.
-  readonly property string body: notification.body.replace(/<img[^>]*>/gi, "").trim()
+  // Pictures could be loaded from the internet, so only simple tags are left in the
+  // text. What looks like another one after that is shown as it is.
+  readonly property string body: notification.body
+    .replace(/<(?!\/?(?:b|i|u|a|br)\b)\/?[a-z][^<>]*>/gi, "")
+    .replace(/<(?!\/?(?:b|i|u|a|br)\b[^<>]*>)/gi, "&lt;").trim()
+  function local(source) { return /^(file:|image:|\/(?!\/))/.test(source) ? source : "" }
   readonly property string picture: {
-    if (notification.image) return notification.image
+    if (local(notification.image)) return notification.image
     DesktopEntries.applications.values   // look again once the apps are loaded
-    return Apps.iconSource(notification.appIcon || DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName)?.icon)
+    return local(Apps.iconSource(notification.appIcon || DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName)?.icon))
   }
 
   // Dismissed notifications are gone at once, but still move out of view.
