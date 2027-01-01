@@ -277,3 +277,7 @@ after a restart still needs the password.
   hand. `home/bin/lyra-4k` starts it.
 - `puls`, the program behind the user service in `apps.nix`, lives in
   `~/.local/bin`.
+
+## License
+
+[MIT](LICENSE)
