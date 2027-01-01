@@ -49,10 +49,11 @@ Dialog {
     Keys.onPressed: event => {
       const count = root.choices.length
       const letter = root.choices.findIndex(choice => choice.key === event.key)
-      if (letter >= 0) root.choose(letter)
+      const chosen = letter >= 0 ? letter : [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key) ? root.current : -1
+      // A key that is held down is not a second time.
+      if (chosen >= 0) { if (!event.isAutoRepeat) root.choose(chosen) }
       else if ([Qt.Key_Right, Qt.Key_Tab, Qt.Key_Down].includes(event.key)) root.current = (root.current + 1) % count
       else if ([Qt.Key_Left, Qt.Key_Backtab, Qt.Key_Up].includes(event.key)) root.current = (root.current + count - 1) % count
-      else if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)) root.choose(root.current)
       else return
       event.accepted = true
     }
