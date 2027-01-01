@@ -14,14 +14,20 @@ list() {
     else printf '%s\t\t%s\n' "$file" "$(head -c 400 "$pins/$file" | tr '\t\n' '  ')"; fi
   done < <(find "$pins" -maxdepth 1 -type f -printf '%f\n' | sort -r)
 
-  cliphist -preview-width 400 list | head -n 300 | while IFS=$'\t' read -r id text; do
+  local entries; entries=$(cliphist -preview-width 400 list | head -n 300)
+  # Pictures of entries that are gone
+  comm -23 <(find "$pictures" -maxdepth 1 -type f -printf '%f\n' | sort) <(cut -f1 <<< "$entries" | sort) |
+    while IFS= read -r id; do rm -f -- "$pictures/$id"; done
+
+  while IFS=$'\t' read -r id text; do
+    [[ $id ]] || continue
     if [[ $text =~ ^\[\[\ binary\ data\ (.*)\ (png|jpg|jpeg|gif|bmp|webp)\ ([0-9]+x[0-9]+)\ \]\]$ ]]; then
       [[ -s $pictures/$id ]] || cliphist decode "$id" > "$pictures/$id"
       printf '%s\t%s\t%s\n' "$id" "$pictures/$id" "${BASH_REMATCH[3]/x/ × }, ${BASH_REMATCH[1]}"
     elif [[ $text != "[[ binary data"* ]]; then
       printf '%s\t\t%s\n' "$id" "${text//$'\t'/ }"
     fi
-  done
+  done <<< "$entries"
 }
 
 case "$1" in
