@@ -38,6 +38,7 @@ Item {
     spacing: 8
 
     Rectangle {
+      id: circle
       implicitWidth: 24
       implicitHeight: 24
       radius: 12
@@ -47,7 +48,7 @@ Item {
       SequentialAnimation on opacity {
         running: root.busy
         loops: Animation.Infinite
-        onRunningChanged: if (!running) parent.opacity = 1
+        onRunningChanged: if (!running) circle.opacity = 1
         NumberAnimation { to: 0.45; duration: 550; easing.type: Easing.InOutSine }
         NumberAnimation { to: 1; duration: 550; easing.type: Easing.InOutSine }
       }
