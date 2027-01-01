@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
-if systemctl --user --quiet is-active hypridle; then
-  systemctl --user stop hypridle
-else
-  systemctl --user start hypridle
+# toggle-idle [on|off]   keeps the screen from locking and turning off by itself
+# hypridle goes on running, as it also locks the screen on request and before sleep.
+unit=keep-awake.service
+active() { systemctl --user --quiet is-active "$unit"; }
+
+want="${1:-}"
+[[ $want ]] || { active && want=off || want=on; }
+if [[ $want == off ]]; then
+  systemctl --user stop "$unit"
+elif ! active; then
+  systemd-run --user --quiet --collect --unit="$unit" --property=PartOf=graphical-session.target \
+    systemd-inhibit --what=idle --who="Keep awake" --why="Turned on by hand" sleep infinity
 fi

@@ -31,7 +31,7 @@ Singleton {
   function refreshAwake() { idle.running = true }
   function toggleAwake() {
     awake = !awake
-    Quickshell.execDetached(["systemctl", "--user", awake ? "stop" : "start", "hypridle"])
+    Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/toggle-idle", awake ? "on" : "off"])
   }
   function toggleNightLight() {
     saved.nightLight = !saved.nightLight
@@ -68,8 +68,8 @@ Singleton {
 
   Process {
     id: idle
-    command: ["systemctl", "--user", "is-active", "hypridle"]
-    stdout: StdioCollector { onStreamFinished: root.awake = text.trim() !== "active" }
+    command: ["systemctl", "--user", "is-active", "keep-awake.service"]   // see hypr/scripts/toggle-idle
+    stdout: StdioCollector { onStreamFinished: root.awake = text.trim() === "active" }
   }
   Process {
     id: recorder
