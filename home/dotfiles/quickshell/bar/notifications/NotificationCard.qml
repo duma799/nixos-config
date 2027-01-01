@@ -65,7 +65,7 @@ Rectangle {
         source: root.picture
         sourceSize: Qt.size(60, 60)
         fillMode: Image.PreserveAspectCrop
-        asynchronous: true
+        asynchronous: !source.toString().startsWith("image://icon")   // see Apps.iconSource
       }
       Text {
         anchors.centerIn: parent

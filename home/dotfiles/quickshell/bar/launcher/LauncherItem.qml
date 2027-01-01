@@ -64,7 +64,6 @@ MouseArea {
         source: Apps.iconSource(root.modelData.icon)
         sourceSize: Qt.size(128, 128)
         fillMode: Image.PreserveAspectFit
-        asynchronous: true
         mipmap: true
       }
       // Apps without an icon get their first letter.

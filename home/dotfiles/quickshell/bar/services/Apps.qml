@@ -33,6 +33,7 @@ Singleton {
   }
 
   // Where to load an icon from that is given by its name or path, empty if there is none.
+  // Not with `asynchronous`: Qt crashes when two threads look up icons at once.
   function iconSource(icon) {
     if (!icon) return ""
     return icon.startsWith("/") ? "file://" + icon : icon.includes("://") ? icon : Quickshell.iconPath(icon, true)
