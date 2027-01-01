@@ -108,6 +108,7 @@ in
       libqalculate
       wf-recorder
       libnotify
+      glib # gio, for the default apps
 
       brightnessctl
       playerctl

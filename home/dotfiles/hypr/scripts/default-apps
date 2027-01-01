@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# default-apps list          "kind<tab>default<tab>all of them", as desktop files
+# default-apps set kind app
+declare -A types=(
+  [browser]="x-scheme-handler/https x-scheme-handler/http text/html"
+  [files]="inode/directory"
+  [pdf]="application/pdf"
+  [pictures]="image/png image/jpeg image/webp image/gif image/bmp image/tiff"
+  [videos]="video/mp4 video/x-matroska video/webm video/quicktime"
+  [music]="audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4"
+  [text]="text/plain text/markdown"
+  [mail]="x-scheme-handler/mailto"
+)
+case "$1" in
+  list)
+    for kind in browser mail files text pdf pictures videos music; do
+      LC_ALL=C gio mime "${types[$kind]%% *}" | awk -v kind="$kind" '
+        /^Default application/ { chosen = $NF }
+        /^\t/ && !seen[$1]++ { all = all (all ? "," : "") $1 }
+        END { print kind "\t" chosen "\t" all }'
+    done ;;
+  set) for type in ${types[$2]}; do gio mime "$type" "$3" >/dev/null; done ;;
+esac
