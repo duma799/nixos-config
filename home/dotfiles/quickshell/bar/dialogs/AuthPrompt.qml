@@ -9,7 +9,7 @@ Dialog {
   property var flow: null
   readonly property bool asked: flow !== null && !flow.isCompleted
   onAskedChanged: {
-    if (asked) { message = flow.message; waiting = false; field.clear(); show() }
+    if (asked) { message = flow.message; waiting = false; checking = false; field.clear(); show() }
     else { field.clear(); close() }
   }
   onDismissed: if (flow) flow.cancelAuthenticationRequest()
