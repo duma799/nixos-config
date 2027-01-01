@@ -20,19 +20,7 @@ LazyLoader {
     onClosed: Settings.open = false
     onVisibleChanged: if (!visible) Settings.open = false
 
-    readonly property var pages: [
-      { name: "Appearance", glyph: "󰏘" },
-      { name: "Bar", glyph: "󱂩" },
-      { name: "Windows", glyph: "󰖲" },
-      { name: "Time", label: "Time & Weather", glyph: "󰅐" },
-      { name: "Notifications", glyph: "󰂚" },
-      { name: "Displays", glyph: "󰍹" },
-      { name: "Sound", glyph: "󰕾" },
-      { name: "Network", glyph: "󰖩" },
-      { name: "Bluetooth", glyph: "󰂯" },
-      { name: "Power", glyph: "󰁹" },
-      { name: "About", glyph: "󰋽" },
-    ]
+    readonly property var pages: Settings.pages
     readonly property var page: pages.find(page => page.name === Settings.page) ?? pages[0]
     function step(by) { Settings.page = pages[(pages.indexOf(page) + by + pages.length) % pages.length].name }
 

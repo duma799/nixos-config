@@ -7,17 +7,26 @@ import qs.pins
 import qs.services
 
 // The app launcher: a search field and the grid of apps above it, which arrive
-// in a wave that spreads from where the pill was.
+// in a wave that spreads from where the pill was. What else was found is in rows
+// between them, see services/Finder.qml.
 Sheet {
   id: root
   readonly property int padding: Metrics.launcherPadding
   function heightFor(rows) { return pillHeight + (rows ? rows * Metrics.launcherCell + padding : 0) }
+  readonly property int found: Finder.results.length
+  readonly property int foundHeight: found * Metrics.launcherRow
+  property int row: -1             // the selected result, or -1 while it is in the grid
+  onFoundChanged: row = Math.min(row, found - 1)
 
   fullWidth: Metrics.launcherColumns * Metrics.launcherCell + padding * 2
   pillHeight: field.height + padding * 2
   tallest: heightFor(Metrics.launcherRows)
   // Follows the number of rows while searching
-  fullHeight: heightFor(Math.min(Metrics.launcherRows, Math.ceil(grid.count / Metrics.launcherColumns)))
+  fullHeight: {
+    if (Finder.emoji) return Finder.foundEmoji.length ? Math.min(tallest, pillHeight + padding + Math.ceil(emoji.count / emoji.columns) * emoji.cellHeight) : pillHeight
+    const rows = Math.min(found ? 2 : Metrics.launcherRows, Math.ceil(grid.count / Metrics.launcherColumns))
+    return heightFor(rows) + (found ? foundHeight + (rows ? 0 : padding) : 0)
+  }
 
   onOpening: {
     field.clear()
@@ -28,6 +37,39 @@ Sheet {
     if (!app) return
     open = false
     Apps.launch(app)
+  }
+  function insert(emoji) {
+    if (!emoji) return
+    open = false
+    Clipboard.copyText(emoji)
+    Clipboard.paste()
+  }
+  function use(result) {
+    if (!result) return
+    open = false
+    result.use()
+  }
+  function accept() {
+    if (Finder.emoji) insert(emoji.currentItem?.modelData[0])
+    else if (row >= 0 || !grid.count) use(Finder.results[Math.max(0, row)])
+    else launch(grid.currentItem?.modelData)
+  }
+  // Up and down go through the grid and then the rows below it.
+  function down() {
+    if (Finder.emoji) return emoji.moveCurrentIndexDown()
+    if (row >= 0) row = Math.min(row + 1, found - 1)
+    else if (found && Math.floor(grid.currentIndex / Metrics.launcherColumns) >= Math.floor((grid.count - 1) / Metrics.launcherColumns)) row = 0
+    else grid.moveCurrentIndexDown()
+  }
+  function up() {
+    if (Finder.emoji) return emoji.moveCurrentIndexUp()
+    if (row > 0 || (row === 0 && grid.count)) row -= 1
+    else if (row < 0) grid.moveCurrentIndexUp()
+  }
+  function step(by) {
+    const view = Finder.emoji ? emoji : grid
+    row = -1
+    view.currentIndex = (view.currentIndex + by + view.count) % Math.max(1, view.count)
   }
 
   // For the keyboard shortcuts: qs -c bar ipc call launcher toggle
@@ -48,15 +90,16 @@ Sheet {
       id: grid
       anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
       width: Metrics.launcherColumns * cellWidth
-      height: root.shownHeight - root.pillHeight - root.padding
-      visible: count > 0
+      anchors.bottomMargin: root.foundHeight
+      height: root.shownHeight - root.pillHeight - root.padding - root.foundHeight
+      visible: count > 0 && !Finder.emoji
       cellWidth: Metrics.launcherCell
       cellHeight: Metrics.launcherCell
       boundsBehavior: Flickable.StopAtBounds
       keyNavigationWraps: true
       model: ScriptModel {
-        values: Apps.search(field.text)
-        onValuesChanged: grid.currentIndex = 0
+        values: Finder.emoji ? [] : Apps.search(field.text)
+        onValuesChanged: { grid.currentIndex = 0; root.row = -1 }
       }
 
       // Scrolls just far enough to show the selected app.
@@ -76,7 +119,8 @@ Sheet {
         height: grid.cellHeight
         radius: 18
         color: Qt.alpha(Theme.primary, 0.28)
-        opacity: grid.currentItem?.shown ?? 0
+        opacity: root.row < 0 ? grid.currentItem?.shown ?? 0 : 0
+        Behavior on opacity { enabled: root.settled; Ease { duration: Motion.control } }
         Behavior on x { enabled: root.settled; Spring {} }
         Behavior on y { enabled: root.settled; Spring {} }
       }
@@ -99,16 +143,36 @@ Sheet {
         Ease { property: "opacity"; from: 0; to: 1; duration: Motion.control }
       }
     }
+    Column {
+      anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+      Repeater {
+        model: Finder.results
+        ResultRow {
+          width: parent.width
+          current: root.row === index || (index === 0 && !grid.count && root.row < 0)
+          onClicked: root.use(modelData)
+        }
+      }
+    }
+    EmojiGrid {
+      id: emoji
+      anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+      height: root.shownHeight - root.pillHeight - root.padding
+      visible: Finder.emoji
+      onChosen: symbol => root.insert(symbol)
+    }
   }
+  Binding { target: Finder; property: "text"; value: root.open ? field.text : "" }
 
   LauncherField {
     id: field
     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: root.padding }
-    onAccepted: root.launch(grid.currentItem?.modelData)
+    hint: "Search apps, windows, files and settings, do sums, or type : for emoji"
+    onAccepted: root.accept()
     onCancelled: root.open = false
-    onNext: grid.currentIndex = (grid.currentIndex + 1) % Math.max(1, grid.count)
-    onPrevious: grid.currentIndex = (grid.currentIndex + grid.count - 1) % Math.max(1, grid.count)
-    onUp: grid.moveCurrentIndexUp()
-    onDown: grid.moveCurrentIndexDown()
+    onNext: root.step(1)
+    onPrevious: root.step(-1)
+    onUp: root.up()
+    onDown: root.down()
   }
 }

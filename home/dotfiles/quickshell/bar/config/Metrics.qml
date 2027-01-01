@@ -37,6 +37,7 @@ Singleton {
   readonly property int launcherRows: 4    // more can be scrolled to
   readonly property int launcherCell: 128
   readonly property int launcherIcon: 60
+  readonly property int launcherRow: 46    // of a result that is not an app
   readonly property int launcherPadding: 18
   readonly property int launcherRadius: 28
 

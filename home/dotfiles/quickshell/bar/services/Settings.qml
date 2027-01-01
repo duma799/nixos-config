@@ -9,6 +9,19 @@ Singleton {
   id: root
   readonly property string appId: "qs-settings"     // also in shell.qml and hypr/
   property bool open: false
+  readonly property var pages: [
+    { name: "Appearance", glyph: "󰏘", words: "theme dark light colors accent font wallpaper" },
+    { name: "Bar", glyph: "󱂩", words: "edge position items pinned opacity shape" },
+    { name: "Windows", glyph: "󰖲", words: "borders gaps corners look blur" },
+    { name: "Time", label: "Time & Weather", glyph: "󰅐", words: "clock date seconds city temperature fahrenheit" },
+    { name: "Notifications", glyph: "󰂚", words: "do not disturb quiet pop-ups" },
+    { name: "Displays", glyph: "󰍹", words: "monitor brightness night light screen" },
+    { name: "Sound", glyph: "󰕾", words: "volume audio speaker microphone output" },
+    { name: "Network", glyph: "󰖩", words: "wifi wi-fi internet ethernet" },
+    { name: "Bluetooth", glyph: "󰂯", words: "headphones pair devices" },
+    { name: "Power", glyph: "󰁹", words: "battery saver awake lock" },
+    { name: "About", glyph: "󰋽", words: "system version kernel memory disk" },
+  ]
   property string page: "Appearance"
   readonly property var window: Hyprland.toplevels.values.find(window => window.wayland?.appId === appId) ?? null
 

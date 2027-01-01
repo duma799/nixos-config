@@ -54,7 +54,11 @@ in
       done
     '';
 
-    file =
+    file = {
+      # For the launcher
+      ".local/share/emoji.json".source = pkgs.callPackage ../pkgs/emoji.nix { };
+    }
+    //
       lib.genAttrs
         (map (n: ".local/bin/${n}") [
           "wallpaper-apply"
@@ -92,6 +96,7 @@ in
       slurp
       wl-clipboard
       cliphist
+      libqalculate
       wf-recorder
       libnotify
 
