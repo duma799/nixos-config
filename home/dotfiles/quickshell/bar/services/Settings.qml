@@ -15,6 +15,7 @@ Singleton {
     { name: "Windows", glyph: "󰖲", words: "borders gaps corners look blur" },
     { name: "Time", label: "Time & Weather", glyph: "󰅐", words: "clock date seconds city temperature fahrenheit" },
     { name: "Input", label: "Keyboard & Pointer", glyph: "󰌌", words: "mouse touchpad scroll natural layout language repeat speed tap" },
+    { name: "Shortcuts", glyph: "󰘳", words: "keys keybinds hotkeys" },
     { name: "Notifications", glyph: "󰂚", words: "do not disturb quiet pop-ups" },
     { name: "Displays", glyph: "󰍹", words: "monitor brightness night light screen" },
     { name: "Sound", glyph: "󰕾", words: "volume audio speaker microphone output" },
