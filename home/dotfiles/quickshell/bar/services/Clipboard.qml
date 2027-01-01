@@ -22,7 +22,7 @@ Singleton {
   function paste() { pasting.restart() }
   Timer { id: pasting; interval: 220; onTriggered: Quickshell.execDetached(["hyprctl", "eval", 'require("lib.app-keys").shortcut("CTRL", "V")()']) }
 
-  function pin(entry) { change(entry.pinned ? "remove" : "pin", entry.id) }
+  function pin(entry) { change(entry.pinned ? "unpin" : "pin", entry.id) }
   function remove(entry) { change("remove", entry.id) }
   function wipe() { change("wipe", "") }
   function change(...what) { changing.command = [script, ...what]; changing.running = true }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# clipboard list|copy|pin|remove|wipe [entry]   for the history in the bar
+# clipboard list|copy|pin|unpin|remove|wipe [entry]   for the history in the bar
 # An entry is a number of cliphist, or the file name of one that was pinned.
 pins="${XDG_DATA_HOME:-$HOME/.local/share}/clipboard"
 pictures="${XDG_RUNTIME_DIR:-/tmp}/clipboard"
@@ -31,6 +31,7 @@ case "$1" in
   pin)
     [[ -s $pictures/$2 ]] && kind=image || kind=text
     content "$2" > "$pins/$(date +%s%N).$kind" && printf '%s\t' "$2" | cliphist delete ;;
+  unpin) [[ -f $pins/$2 ]] && cliphist -max-items 300 store < "$pins/$2" && rm -- "$pins/$2" ;;
   remove) if [[ -f $pins/$2 ]]; then rm -- "$pins/$2"; else printf '%s\t' "$2" | cliphist delete; rm -f -- "$pictures/$2"; fi ;;
   wipe) cliphist wipe; rm -rf -- "$pictures" ;;
 esac
