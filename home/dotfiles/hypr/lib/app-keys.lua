@@ -5,7 +5,7 @@ local M = {}
 -- Letters are sent by position so they work while a Russian layout is active.
 local KEYCODES = {
   A = 38, B = 56, C = 54, D = 40, F = 41, G = 42, H = 43,
-  K = 45, N = 57, O = 32, P = 33, R = 27, S = 39, T = 28,
+  K = 45, N = 57, O = 32, P = 33, Q = 24, R = 27, S = 39, T = 28,
   V = 55, W = 25, X = 53, Y = 29, Z = 52,
   minus = 20, equal = 21,
 }
@@ -13,8 +13,10 @@ local KEYCODES = {
 -- What Super+letter becomes in each terminal, sent with Ctrl+Shift.
 -- Letters missing here do nothing.
 local TERMINAL_KEYS = {
-  kitty = { C = "C", F = "H", N = "N", T = "T", V = "V" },
+  kitty = { C = "C", F = "H", N = "N", T = "T", V = "V", W = "Q" },
   foot = { C = "C", F = "R", N = "N", T = "N", V = "V" },
+  ["com.mitchellh.ghostty"] = { C = "C", F = "F", N = "N", T = "T", V = "V", W = "W" },
+  ["org.kde.konsole"] = { C = "C", F = "F", N = "N", T = "T", V = "V", W = "W" },
 }
 
 local TAB_KEYS = {
@@ -33,9 +35,12 @@ local function send(mods, key, release_after)
   end, { timeout = release_after or 50, type = "oneshot" })
 end
 
+-- Of the focused window. The TUI windows are kitty too, see helpers.tui.
 local function active_class()
   local window = hl.get_active_window()
-  return window and (window.class or ""):lower() or ""
+  local class = window and (window.class or ""):lower() or ""
+  if class:match("^tui%.") then return "kitty" end
+  return class == "org.codeberg.dnkl.foot" and "foot" or class
 end
 
 function M.press(mods, key, release_after)
@@ -59,13 +64,7 @@ function M.text_zoom(key)
   end
 end
 
-function M.close_tab()
-  if active_class() == "kitty" then
-    send("CTRL SHIFT", "Q")
-  else
-    send("CTRL", "W")
-  end
-end
+M.close_tab = M.shortcut("CTRL", "W")
 
 -- Tabs in terminals, history everywhere else.
 local function navigate(direction, arrow)
