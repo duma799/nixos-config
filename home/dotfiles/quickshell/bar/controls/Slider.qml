@@ -42,8 +42,8 @@ Item {
     function set(mx) { root.moved(Math.max(0, Math.min(1, mx / width))) }
     onPressed: (m) => set(m.x)
     onPositionChanged: (m) => { if (pressed) set(m.x) }
-    onWheel: (w) => root.moved(Math.max(0, Math.min(1, root.value + (w.angleDelta.y > 0 ? root.step : -root.step))))
   }
+  WheelSteps { onStepped: steps => root.moved(Math.max(0, Math.min(1, root.value + steps * root.step))) }
 
   Item {
     width: root.barHeight

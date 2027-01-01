@@ -43,6 +43,6 @@ Item {
     function set(x) { root.moved(Math.max(0, Math.min(1, (x - 13) / (width - 26)))) }
     onPressed: mouse => set(mouse.x)
     onPositionChanged: mouse => { if (pressed) set(mouse.x) }
-    onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.value + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
   }
+  WheelSteps { onStepped: steps => root.moved(Math.max(0, Math.min(1, root.value + steps * 0.05))) }
 }
