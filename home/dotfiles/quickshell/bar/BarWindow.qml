@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Services.SystemTray
 import Quickshell.Wayland
 import qs.config
 import qs.control
@@ -100,7 +99,11 @@ PanelWindow {
 
   PanelControl {
     id: control
-    hovered: [...pins.items, ...Array.from(controls.children, part => part.item ?? part), ...clockRow.children].find(item => item.containsMouse) ?? null
+    hovered: {
+      const items = [...pins.items, ...clockRow.children]
+      for (const extra of controls.children) items.push(...extra.parts ?? [])
+      return items.find(item => item?.containsMouse) ?? null
+    }
     overPanel: panel.inUse
     onGrabbingChanged: if (grabbing) Controls.close()
   }
@@ -207,37 +210,17 @@ PanelWindow {
           : clockRow.x - (root.bubbles ? Metrics.bubbleGap + root.bubblePadding : 0)) - width
 
         Repeater {
-          // By name, since the apps themselves are gone before their icons are.
-          // Not Blueman, which runs for pairing, as the bar has its own Bluetooth item.
-          model: Lingering { id: tray; current: SystemTray.items.values.filter(item => item.id !== "blueman").map(String) }
-          TrayItem {
-            id: app
-            required property string modelData
-            key: modelData
-            here: tray.has(modelData)
-            onHereChanged: if (!here && control.item === app) control.close()
-            onGone: tray.drop(modelData)
-            active: control.item === app
-            onMenuRequested: control.click(app)
-          }
-        }
-        Repeater {
-          // The newest is the first.
-          model: Lingering { id: extras; current: Array.from(Appearance.items).reverse() }
+          model: Lingering { id: extras; current: Appearance.items }
           Extra {
             required property string modelData
             name: modelData
             here: extras.has(modelData)
-            onHereChanged: if (!here && control.item === item) control.close()
+            opened: control.item
+            onLeaving: item => { if (item && control.item === item) control.close() }
             onGone: extras.drop(modelData)
-            shows: control.item !== null && control.item === item
             onClicked: item => control.click(item)
           }
         }
-        BluetoothItem { id: bluetooth; active: control.item === bluetooth; onLeftClicked: control.click(bluetooth) }
-        VolumeItem { id: volume; active: control.item === volume; onLeftClicked: control.click(volume) }
-        NetworkItem { id: network; active: control.item === network; onLeftClicked: control.click(network) }
-        BatteryItem { id: battery; active: control.item === battery; onLeftClicked: control.click(battery) }
       }
     }
   }

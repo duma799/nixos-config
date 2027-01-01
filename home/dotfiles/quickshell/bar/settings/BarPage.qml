@@ -32,6 +32,11 @@ Page {
     BarChoices { Layout.fillWidth: true; display: root.display }
   }
   Card {
+    title: "Order of the items"
+    SettingRow { title: "Drag them into the order you like"; note: "Choose above which ones there are" }
+    Arrange {}
+  }
+  Card {
     title: "Pinned apps"
     SettingRow {
       visible: !Pins.ids.length

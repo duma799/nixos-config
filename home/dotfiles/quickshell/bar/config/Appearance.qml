@@ -12,7 +12,6 @@ Singleton {
   readonly property list<string> styles: ["soft", "vivid", "mono"]
   readonly property list<string> bars: ["split", "full", "floating", "center", "bubbles"]
   readonly property list<string> edges: ["top", "bottom", "left", "right"]
-  readonly property list<string> extras: ["Brightness", "Weather", "Microphone", "Language", "Processor", "Memory", "NightLight", "Awake", "Quiet"]
   readonly property list<string> fonts: ["Google Sans", "Inter", "JetBrains Mono"]
   readonly property string home: Quickshell.env("HOME")
 
@@ -22,10 +21,32 @@ Singleton {
   readonly property alias shade: values.shade       // the background in mono, 0 is black and 100 white
   readonly property alias accent: values.accent     // a color, empty to take it from the wallpaper
 
-  // What was added to the bar, from extras/, in the order in which it was
-  readonly property list<string> items: values.items.filter(name => extras.includes(name))
+  // The items at the end of the bar, from the left. Those that are always there at
+  // first are in items/, the others in extras/.
+  readonly property var catalog: [
+    { name: "Tray", label: "Background Apps", glyph: "󰀻", basic: true },
+    { name: "Bluetooth", label: "Bluetooth", glyph: "󰂯", basic: true },
+    { name: "Volume", label: "Sound", glyph: "󰕾", basic: true },
+    { name: "Network", label: "Network", glyph: "󰖩", basic: true },
+    { name: "Battery", label: "Battery", glyph: "󰁹", basic: true },
+    { name: "Brightness", label: "Brightness", glyph: "󰃠" },
+    { name: "Weather", label: "Weather", glyph: "󰖕" },
+    { name: "Microphone", label: "Microphone", glyph: "󰍬" },
+    { name: "Language", label: "Keyboard Layout", glyph: "󰌌" },
+    { name: "Processor", label: "Processor", glyph: "󰻠" },
+    { name: "Memory", label: "Memory", glyph: "󰍛" },
+    { name: "NightLight", label: "Night Light", glyph: "󰖔" },
+    { name: "Awake", label: "Keep Awake", glyph: "󰅶" },
+    { name: "Quiet", label: "Do Not Disturb", glyph: "󰂚" },
+  ]
+  function itemInfo(name) { return catalog.find(item => item.name === name) }
+  readonly property list<string> items: values.modules.length ? values.modules.filter(name => itemInfo(name))
+    : ["Tray", ...Array.from(values.items).reverse().filter(name => itemInfo(name)), "Bluetooth", "Volume", "Network", "Battery"]
   function toggleItem(name) {
-    if (extras.includes(name)) set("items", items.includes(name) ? items.filter(other => other !== name) : [...items, name])
+    if (!itemInfo(name)) return
+    if (items.includes(name)) { if (items.length > 1) set("modules", items.filter(other => other !== name)) }
+    else if (itemInfo(name).basic) set("modules", [...items, name])
+    else set("modules", items[0] === "Tray" ? ["Tray", name, ...items.slice(1)] : [name, ...items])
   }
 
   // A family. The one that was added, see services/Fonts.qml, has its file too.
@@ -107,7 +128,7 @@ Singleton {
   function set(name, value) {
     if (values[name] === value) return
     values[name] = value
-    if (!["bar", "edge", "opacity", "auto", "items", "ownFont", "ownFontFile", "seconds", "dateFormat", "fahrenheit"].includes(name)) file.recolor = true
+    if (!["bar", "edge", "opacity", "auto", "modules", "ownFont", "ownFontFile", "seconds", "dateFormat", "fahrenheit"].includes(name)) file.recolor = true
     saving.restart()
   }
   // In mono, dark and light are the two ends of the same scale. The text changes
@@ -176,7 +197,8 @@ Singleton {
       property string font: "Google Sans"
       property string ownFont: ""
       property string ownFontFile: ""
-      property list<string> items: []
+      property list<string> items: []      // from before they had an order
+      property list<string> modules: []    // empty until something is changed
       property bool clock24: true
       property bool seconds: false
       property string dateFormat: "MMM dd"

@@ -40,17 +40,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 6
     Repeater {
-      model: [
-        { name: "Brightness", label: "Brightness", glyph: "󰃠" },
-        { name: "Weather", label: "Weather", glyph: "󰖕" },
-        { name: "Microphone", label: "Microphone", glyph: "󰍬" },
-        { name: "Language", label: "Keyboard Layout", glyph: "󰌌" },
-        { name: "Processor", label: "Processor", glyph: "󰻠" },
-        { name: "Memory", label: "Memory", glyph: "󰍛" },
-        { name: "NightLight", label: "Night Light", glyph: "󰖔" },
-        { name: "Awake", label: "Keep Awake", glyph: "󰅶" },
-        { name: "Quiet", label: "Do Not Disturb", glyph: "󰂚" },
-      ]
+      model: Appearance.catalog
       Chip {
         required property var modelData
         visible: modelData.name !== "Brightness" || Brightness.device !== ""
