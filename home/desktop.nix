@@ -121,6 +121,25 @@ in
 
   dconf.settings."org/gnome/desktop/interface".icon-theme = "Adwaita";
 
+  # Started by hypr/modules/autostart.lua. It starts again after a crash, and
+  # after a rebuild that changed it.
+  systemd.user.services.bar = {
+    Unit = {
+      Description = "Quickshell bar";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      StartLimitIntervalSec = 60;
+      StartLimitBurst = 6;
+      X-Restart-Triggers = [ "${./dotfiles/quickshell/bar}" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.quickshell}/bin/qs -c bar";
+      Restart = "on-failure";
+      RestartSec = 1;
+      Slice = "app-graphical.slice";
+    };
+  };
+
   # The bar asks for admin passwords itself. This is for when it does not run:
   # systemctl --user start hyprpolkitagent
   systemd.user.services.hyprpolkitagent = {
