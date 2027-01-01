@@ -10,6 +10,7 @@ local displays = require("modules.displays")
 local hardware = require("settings.hardware")
 
 local bind = helpers.bind
+local section = helpers.section
 local bind_directions = helpers.bind_directions
 local app = helpers.app
 local tui = helpers.tui
@@ -18,21 +19,21 @@ local scripts = helpers.scripts
 local LOCKED = { locked = true }
 local LOCKED_REPEAT = { locked = true, repeating = true }
 
--- Applications
+section("Apps")
 
-bind("ALT + Q", app("kitty"))
-bind("SUPER + ALT + RETURN", app("kitty -e tmux new -A -s main"))
-bind("SUPER + SHIFT + N", app("kitty nvim"))
-bind("SUPER + ALT + B", app("zen-browser"))
-bind("SUPER + SHIFT + ALT + B", app("zen-browser --private-window"))
-bind("SUPER + SHIFT + O", app("obsidian"))
-bind("SUPER + SHIFT + A", "gtk-launch ChatGPT.desktop")
-bind("SUPER + SHIFT + ALT + G", "gtk-launch WhatsApp.desktop")
-bind("SUPER + ALT + SHIFT + S", "gtk-launch Spotify.desktop")
-bind("CTRL + SHIFT + ESCAPE", tui("btop"))
-bind("SUPER + ALT + SHIFT + T", tui("btop"))
+bind("ALT + Q", app("kitty"), "Terminal")
+bind("SUPER + ALT + RETURN", app("kitty -e tmux new -A -s main"), "Terminal with tmux")
+bind("SUPER + SHIFT + N", app("kitty nvim"), "Neovim")
+bind("SUPER + ALT + B", app("zen-browser"), "Browser")
+bind("SUPER + SHIFT + ALT + B", app("zen-browser --private-window"), "Private browser window")
+bind("SUPER + SHIFT + O", app("obsidian"), "Obsidian")
+bind("SUPER + SHIFT + A", "gtk-launch ChatGPT.desktop", "ChatGPT")
+bind("SUPER + SHIFT + ALT + G", "gtk-launch WhatsApp.desktop", "WhatsApp")
+bind("SUPER + ALT + SHIFT + S", "gtk-launch Spotify.desktop", "Spotify")
+bind("CTRL + SHIFT + ESCAPE", tui("btop"), "System monitor")
+bind("SUPER + ALT + SHIFT + T", tui("btop"), "System monitor")
 
-bind("SUPER + CTRL + SHIFT + F", app("nautilus"))
+bind("SUPER + CTRL + SHIFT + F", app("nautilus"), "Files")
 -- Nautilus in the directory of the focused terminal.
 bind("SUPER + ALT + SHIFT + F", function()
   local window = hl.get_active_window()
@@ -46,30 +47,31 @@ bind("SUPER + ALT + SHIFT + F", function()
     end
   end
   hl.exec_cmd(app("nautilus " .. helpers.shell_quote(dir)))
-end)
+end, "Files, in the folder of the terminal")
 
--- Launcher and menus
+section("Launcher and menus")
 
-bind("SUPER + SPACE", scripts .. "app-launcher")
-bind("SUPER + ALT + R", scripts .. "app-launcher")
+bind("SUPER + SPACE", scripts .. "app-launcher", "Launcher")
+bind("SUPER + ALT + R", scripts .. "app-launcher", "Launcher")
 bind("SUPER + SHIFT + code:201", scripts .. "app-launcher")
-bind("SUPER + I", "qs -c bar ipc call control toggle")
-bind("SUPER + ALT + C", "qs -c bar ipc call control toggle")
-bind("SUPER + SHIFT + I", "qs -c bar ipc call settings toggle")
-bind("SUPER + ALT + W", "qs -c bar ipc call overview toggle")
-bind("XF86LaunchA", "qs -c bar ipc call overview toggle")   -- F3 on a Mac keyboard
-bind("SUPER + RETURN", scripts .. "power-menu")
-bind("SUPER + ESCAPE", scripts .. "power-menu")
+bind("SUPER + I", "qs -c bar ipc call control toggle", "Control center")
+bind("SUPER + ALT + C", "qs -c bar ipc call control toggle", "Control center")
+bind("SUPER + code:61", "qs -c bar ipc call shortcuts toggle", "These shortcuts")   -- slash
+bind("SUPER + SHIFT + I", "qs -c bar ipc call settings toggle", "Settings")
+bind("SUPER + ALT + W", "qs -c bar ipc call overview toggle", "All windows")
+bind("XF86LaunchA", "qs -c bar ipc call overview toggle", "All windows")   -- F3 on a Mac keyboard
+bind("SUPER + RETURN", scripts .. "power-menu", "Power menu")
+bind("SUPER + ESCAPE", scripts .. "power-menu", "Power menu")
 bind("XF86PowerOff", scripts .. "power-menu", LOCKED)
-bind("SUPER + SHIFT + P", scripts .. "preset")
-bind("SUPER + SHIFT + W", scripts .. "pick-wallpaper")
+bind("SUPER + SHIFT + P", scripts .. "preset", "Pick the look of the windows")
+bind("SUPER + SHIFT + W", scripts .. "pick-wallpaper", "Wallpapers")
 
--- Session
+section("Session")
 
-bind("SUPER + L", "loginctl lock-session")
-bind("SUPER + M", hl.dsp.exit())
-bind("SUPER + ALT + P", "systemctl poweroff")
-bind("SUPER + CTRL + I", scripts .. "toggle-idle")
+bind("SUPER + L", "loginctl lock-session", "Lock")
+bind("SUPER + M", hl.dsp.exit(), "Log out at once")
+bind("SUPER + ALT + P", "systemctl poweroff", "Shut down at once")
+bind("SUPER + CTRL + I", scripts .. "toggle-idle", "Keep awake")
 -- Docked, closing the lid leaves the session open on the external monitor.
 bind("switch:on:" .. hardware.lid_switch, function()
   if not displays.external_monitor() then
@@ -77,27 +79,29 @@ bind("switch:on:" .. hardware.lid_switch, function()
   end
 end, LOCKED)
 
--- Windows
+section("Windows")
 
-bind("ALT + C", close_application)
+bind("ALT + C", close_application, "Close")
 bind("CTRL + ALT + DELETE", function()
   for _, window in ipairs(hl.get_windows()) do
     hl.dispatch(hl.dsp.window.close({ window = "address:" .. window.address }))
   end
-end)
+end, "Close all windows")
 
-bind("SUPER + ALT + X", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-bind("SUPER + CTRL + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-bind("SUPER + ALT + O", hl.dsp.layout("togglesplit"))
-bind("SUPER + ALT + Z", require("lib.toggle-float"))
+bind("SUPER + ALT + X", hl.dsp.window.fullscreen({ mode = "fullscreen" }), "Fullscreen")
+bind("SUPER + CTRL + F", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize")
+bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize")
+bind("SUPER + ALT + O", hl.dsp.layout("togglesplit"), "Turn the split")
+bind("SUPER + ALT + Z", require("lib.toggle-float"), "Float, small and in the middle")
 
-bind("ALT + TAB", hl.dsp.window.cycle_next())
-bind("SUPER + TAB", hl.dsp.window.cycle_next({ next = false }))
-bind_directions("ALT", function(d) return hl.dsp.focus({ direction = d.dir }) end)
-bind_directions("ALT + SHIFT", function(d) return hl.dsp.window.move({ direction = d.dir }) end)
-bind_directions("ALT + CTRL", function(d) return hl.dsp.window.resize({ x = d.x, y = d.y, relative = true }) end)
+bind("ALT + TAB", hl.dsp.window.cycle_next(), "Next window")
+bind("SUPER + TAB", hl.dsp.window.cycle_next({ next = false }), "Previous window")
+bind_directions("ALT", function(d) return hl.dsp.focus({ direction = d.dir }) end, "Move the focus")
+bind_directions("ALT + SHIFT", function(d) return hl.dsp.window.move({ direction = d.dir }) end, "Move the window")
+bind_directions("ALT + CTRL", function(d) return hl.dsp.window.resize({ x = d.x, y = d.y, relative = true }) end, "Resize the window")
 
+helpers.list("SUPER + drag", "Move a window")
+helpers.list("SUPER + right drag", "Resize a window")
 bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
@@ -114,24 +118,27 @@ bind("SUPER + SHIFT + code:20", resize(0, -100))
 bind("SUPER + CTRL + SHIFT + code:20", resize(0, -300))
 bind("SUPER + CTRL + SHIFT + code:21", resize(0, 300))
 
--- Groups
+section("Groups")
 
-bind("SUPER + SHIFT + CTRL + G", hl.dsp.group.toggle())
-bind("SUPER + ALT + G", hl.dsp.window.move({ out_of_group = true }))
+bind("SUPER + SHIFT + CTRL + G", hl.dsp.group.toggle(), "Group windows")
+bind("SUPER + ALT + G", hl.dsp.window.move({ out_of_group = true }), "Take out of the group")
 bind("SUPER + ALT + LEFT", hl.dsp.window.move({ into_group = "l" }))
 bind("SUPER + ALT + RIGHT", hl.dsp.window.move({ into_group = "r" }))
 bind("SUPER + ALT + UP", hl.dsp.window.move({ into_group = "u" }))
 bind("SUPER + ALT + DOWN", hl.dsp.window.move({ into_group = "d" }))
-bind("SUPER + ALT + TAB", hl.dsp.group.next())
-bind("SUPER + ALT + SHIFT + TAB", hl.dsp.group.prev())
+bind("SUPER + ALT + TAB", hl.dsp.group.next(), "Next in the group")
+bind("SUPER + ALT + SHIFT + TAB", hl.dsp.group.prev(), "Previous in the group")
 bind("SUPER + ALT + mouse_down", hl.dsp.group.next())
 bind("SUPER + ALT + mouse_up", hl.dsp.group.prev())
 for index = 1, 5 do
   bind("SUPER + ALT + code:" .. (index + 9), hl.dsp.group.active({ index = index }))
 end
 
--- Workspaces and monitors
+section("Workspaces and displays")
 
+helpers.list("SUPER + 1…0", "Go to a workspace")
+helpers.list("SUPER + SHIFT + 1…0", "Take the window there")
+helpers.list("SUPER + CTRL + 1…0", "Send the window there")
 for id = 1, 10 do
   local key = "code:" .. (id + 9)
   local workspace = tostring(id)
@@ -141,12 +148,12 @@ for id = 1, 10 do
   bind("SUPER + SHIFT + ALT + " .. key, hl.dsp.window.move({ workspace = workspace, follow = false }))
 end
 
-bind("CTRL + LEFT", hl.dsp.focus({ workspace = "r-1" }))
-bind("CTRL + RIGHT", hl.dsp.focus({ workspace = "r+1" }))
+bind("CTRL + LEFT", hl.dsp.focus({ workspace = "r-1" }), "Workspace on the left")
+bind("CTRL + RIGHT", hl.dsp.focus({ workspace = "r+1" }), "Workspace on the right")
 bind("SUPER + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 bind("SUPER + SHIFT + TAB", hl.dsp.focus({ workspace = "m-1" }))
-bind("SUPER + CTRL + TAB", hl.dsp.focus({ workspace = "previous_per_monitor" }))
+bind("SUPER + CTRL + TAB", hl.dsp.focus({ workspace = "previous_per_monitor" }), "Workspace used before")
 
 -- Left and right carry the window to the next workspace, up and down swap it.
 bind_directions("SUPER + SHIFT", function(d)
@@ -154,86 +161,86 @@ bind_directions("SUPER + SHIFT", function(d)
     return hl.dsp.window.move({ workspace = d.step, follow = true })
   end
   return hl.dsp.window.swap({ direction = d.dir })
-end)
+end, "Take the window along, or swap it")
 bind_directions("SUPER + CTRL", function(d)
   return d.step and hl.dsp.window.move({ workspace = d.step, follow = false })
-end)
+end, "Send the window to the next workspace")
 
-bind("CTRL + ALT + TAB", hl.dsp.focus({ monitor = "+1" }))
-bind("CTRL + ALT + SHIFT + TAB", hl.dsp.focus({ monitor = "-1" }))
+bind("CTRL + ALT + TAB", hl.dsp.focus({ monitor = "+1" }), "Next display")
+bind("CTRL + ALT + SHIFT + TAB", hl.dsp.focus({ monitor = "-1" }), "Previous display")
 bind_directions("SUPER + SHIFT + CTRL", function(d)
   return function()
     local monitor = hl.get_monitor(d.dir)
     if monitor then hl.dispatch(hl.dsp.window.move({ monitor = monitor.name })) end
   end
-end)
+end, "Move the window to another display")
 bind_directions("SUPER + SHIFT + ALT", function(d)
   return function()
     local monitor = hl.get_monitor(d.dir)
     if monitor then hl.dispatch(hl.dsp.workspace.move({ monitor = monitor.name })) end
   end
-end)
+end, "Move the workspace to another display")
 
-bind("SUPER + ALT + S", hl.dsp.workspace.toggle_special("scratchpad"))
-bind("SUPER + CTRL + S", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
-bind("SUPER + U", hl.dsp.workspace.toggle_special("agent"))
-bind("SUPER + code:49", hl.dsp.workspace.toggle_special("qconsole"))
-bind("SUPER + SHIFT + code:49", hl.dsp.window.move({ workspace = "special:qconsole", follow = false }))
+bind("SUPER + ALT + S", hl.dsp.workspace.toggle_special("scratchpad"), "Scratchpad")
+bind("SUPER + CTRL + S", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), "Move to the scratchpad")
+bind("SUPER + U", hl.dsp.workspace.toggle_special("agent"), "Agent workspace")
+bind("SUPER + code:49", hl.dsp.workspace.toggle_special("qconsole"), "Console workspace")
+bind("SUPER + SHIFT + code:49", hl.dsp.window.move({ workspace = "special:qconsole", follow = false }), "Move to the console workspace")
 
--- Appearance
+section("Appearance")
 
 bind("SUPER + ALT + L", function()
   local layout = hl.get_config("general.layout")
   hl.config({ general = { layout = layout == "dwindle" and "scrolling" or "dwindle" } })
-end)
+end, "Scrolling layout on or off")
 bind("SUPER + SHIFT + BACKSPACE", function()
   local has_gaps = (hl.get_config("general.gaps_out") or 0) ~= 0
   hl.config({ general = { gaps_in = has_gaps and 0 or 5, gaps_out = has_gaps and 0 or 10 } })
-end)
+end, "Gaps on or off")
 bind("SUPER + SHIFT + B", function()
   hl.config({ decoration = { blur = { enabled = not hl.get_config("decoration.blur.enabled") } } })
-end)
+end, "Blur on or off")
 bind("SUPER + CTRL + Z", function()
   local zoom = hl.get_config("cursor.zoom_factor") or 1
   hl.config({ cursor = { zoom_factor = zoom + 1 } })
-end)
+end, "Zoom in")
 bind("SUPER + CTRL + ALT + Z", function()
   hl.config({ cursor = { zoom_factor = 1 } })
-end)
+end, "Zoom out again")
 
--- Notifications
+section("Notifications")
 
 local function notifications(action)
   return scripts .. "notifications " .. action
 end
 
-bind("SUPER + comma", notifications("invoke"))
-bind("SUPER + ALT + comma", notifications("dismiss"))
-bind("SUPER + SHIFT + code:59", notifications("dismissAll"))
-bind("SUPER + ALT + N", notifications("restore"))
+bind("SUPER + comma", notifications("invoke"), "Act on the newest")
+bind("SUPER + ALT + comma", notifications("dismiss"), "Dismiss the newest")
+bind("SUPER + SHIFT + code:59", notifications("dismissAll"), "Dismiss all")
+bind("SUPER + ALT + N", notifications("restore"), "Bring back the last")
 bind("SUPER + SHIFT + ALT + comma", notifications("restore"))
-bind("SUPER + CTRL + ALT + comma", notifications("toggleQuiet"))
+bind("SUPER + CTRL + ALT + comma", notifications("toggleQuiet"), "Do Not Disturb")
 -- F19, sent by keyd for the Do Not Disturb key (F6).
-bind("code:197", notifications("toggleQuiet"))
+bind("code:197", notifications("toggleQuiet"), "Do Not Disturb")
 
--- Screenshots and recording
+section("Screenshots")
 
-bind("PRINT", scripts .. "screenshot region")
-bind("SUPER + SHIFT + S", scripts .. "screenshot region-copy")
-bind("SUPER + CTRL + ALT + C", scripts .. "screenshot full")
-bind("SUPER + CTRL + R", scripts .. "screenrecord")
-bind("ALT + PRINT", scripts .. "screenrecord --region")
-bind("SUPER + SHIFT + CTRL + ALT + C", scripts .. "screenrecord --no-audio")
-bind("SUPER + PRINT", "hyprpicker -a")
+bind("PRINT", scripts .. "screenshot region", "Region, saved and copied")
+bind("SUPER + SHIFT + S", scripts .. "screenshot region-copy", "Region, only copied")
+bind("SUPER + CTRL + ALT + C", scripts .. "screenshot full", "Whole screen")
+bind("SUPER + CTRL + R", scripts .. "screenrecord", "Record the screen")
+bind("ALT + PRINT", scripts .. "screenrecord --region", "Record a region")
+bind("SUPER + SHIFT + CTRL + ALT + C", scripts .. "screenrecord --no-audio", "Record without sound")
+bind("SUPER + PRINT", "hyprpicker -a", "Pick a color")
 
--- Keyboard layout
+section("Keyboard")
 
 local next_layout = "hyprctl switchxkblayout all next"
-bind("CTRL + SPACE", next_layout)
+bind("CTRL + SPACE", next_layout, "Next layout")
 -- F18, sent by keyd when fn (Globe) is tapped.
-bind("code:196", next_layout)
+bind("code:196", next_layout, "Next layout")
 
--- Volume, brightness, media
+section("Sound and light")
 
 bind("XF86AudioRaiseVolume", scripts .. "volume up", LOCKED_REPEAT)
 bind("XF86AudioLowerVolume", scripts .. "volume down", LOCKED_REPEAT)
@@ -263,9 +270,14 @@ bind("XF86AudioPrev", "playerctl previous", LOCKED)
 bind("ALT + SHIFT + XF86AudioPlay", "playerctl previous", LOCKED)
 bind("XF86Eject", "eject", LOCKED)
 
+section("In apps")
+
 -- macOS-style shortcuts: Super+C sends Ctrl+C to the focused app, or
 -- Ctrl+Shift+C to a terminal.
 
+helpers.list("SUPER + letter", "Ctrl and the letter, as on a Mac: copy, paste, undo…")
+helpers.list("SUPER + [ ]", "Back and forward, or the tabs of a terminal")
+helpers.list("SUPER + - =", "Smaller and larger text")
 for _, key in ipairs({ "A", "B", "C", "D", "F", "G", "H", "K", "N", "O", "P", "R", "S", "T", "V", "X", "Y", "Z" }) do
   bind("SUPER + " .. key, app_keys.shortcut("CTRL", key))
 end
@@ -281,3 +293,7 @@ bind("SUPER + SHIFT + code:21", app_keys.text_zoom("equal"))
 bind("SUPER + BACKSPACE", app_keys.press("CTRL", "BackSpace", 15), { repeating = true })
 bind("SUPER + LEFT", app_keys.press("", "Home"))
 bind("SUPER + RIGHT", app_keys.press("", "End"))
+
+-- The settings listen for new keys in here, where no shortcut gets in the way.
+hl.define_submap("listen", function() hl.bind("code:255", hl.dsp.no_op()) end)
+helpers.write_list()

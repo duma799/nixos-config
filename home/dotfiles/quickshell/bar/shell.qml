@@ -28,6 +28,7 @@ ShellRoot {
   WallpaperPicker {}
   Osd {}
   PowerMenu {}
+  ShortcutHelp {}
   Auth {}
   Overviews {}
   SettingsWindow {}
