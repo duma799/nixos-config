@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# assistant ask claude|chatgpt|grok [session]   the question comes on stdin
+# assistant login claude|chatgpt|grok
+#
+# Asks through the command line tool of each, which is signed in to a normal
+# subscription. They can search the web, but neither run anything nor see files.
+# Answers in lines of JSON: {session}, {text} for each new part, {error}
+set -o pipefail
+about="You are a helpful assistant in the sidebar of a Linux desktop. Answer in Markdown, short unless asked for more."
+room="${XDG_DATA_HOME:-$HOME/.local/share}/assistant"   # an empty folder to be in
+mkdir -p "$room" && cd "$room" || exit 1
+kind="$2" session="$3"
+until_stopped=(setpriv --pdeathsig TERM)   # each ends with this script
+
+ask_claude() {
+  "${until_stopped[@]}" claude -p --output-format stream-json --verbose --include-partial-messages \
+    --safe-mode --restricted --strict-mcp-config --tools WebSearch --allowedTools WebSearch \
+    --system-prompt "$about" ${session:+--resume "$session"} 2>&1 |
+    jq --unbuffered -Rc '(fromjson? // {type: "none"}) |
+      if .type == "system" and .subtype == "init" then {session: .session_id}
+      elif .type == "stream_event" and .event.type == "content_block_start" and .event.content_block.type == "text" then {part: true}
+      elif .event.delta.type? == "text_delta" then {text: .event.delta.text}
+      elif .type == "result" and .is_error then {error: (.result // (.errors // ["It did not answer"] | join(" ")))}
+      else empty end'
+}
+
+ask_chatgpt() {
+  local options=(--json --skip-git-repo-check --ignore-user-config --ignore-rules -c 'web_search="live"')
+  for feature in shell_tool unified_exec apps plugins remote_plugin hooks multi_agent view_image image_generation \
+    browser_use browser_use_external in_app_browser computer_use; do
+    options+=(--disable "$feature")
+  done
+  if [[ $session ]]; then
+    options+=(-s read-only resume "$session" -)
+  else
+    options+=(-s read-only -c "developer_instructions=\"$about\"" -)
+  fi
+  "${until_stopped[@]}" codex exec "${options[@]}" 2>/dev/null |
+    jq --unbuffered -Rc '(fromjson? // {type: "none"}) |
+      if .type == "thread.started" then {session: .thread_id}
+      elif .type == "item.completed" and .item.type == "agent_message" then {part: true}, {text: .item.text}
+      elif .type == "turn.failed" then {error: .error.message}
+      else empty end'
+}
+
+ask_grok() {
+  "${until_stopped[@]}" grok -p "$(cat)" --output-format streaming-json --no-memory --no-subagents --tools web_search,web_fetch \
+    --disallowed-tools search_tool,use_tool --system-prompt "$about" ${session:+--resume "$session"} 2>/dev/null |
+    jq --unbuffered -Rc '(fromjson? // {type: "none"}) |
+      if .type == "text" then {text: .data}
+      elif .type == "end" then {session: .sessionId}
+      elif .type == "error" then {error: (.message // .data // "It did not answer")}
+      else empty end'
+}
+
+case "$1 $kind" in
+  "ask claude" | "ask chatgpt" | "ask grok")
+    "ask_$kind" || echo '{"error":""}' ;;
+  "login claude") claude auth login ;;
+  "login chatgpt") codex login ;;
+  "login grok") grok login ;;
+esac

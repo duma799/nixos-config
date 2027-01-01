@@ -66,6 +66,8 @@ Singleton {
 
   function title(word) { return word.charAt(0).toUpperCase() + word.slice(1) }
 
+  readonly property alias assistant: values.assistant
+
   // How the time, the date and temperatures are written
   readonly property alias clock24: values.clock24
   readonly property alias seconds: values.seconds         // always in the bar, not only while the center is open
@@ -128,7 +130,7 @@ Singleton {
   function set(name, value) {
     if (values[name] === value) return
     values[name] = value
-    if (!["bar", "edge", "opacity", "auto", "modules", "ownFont", "ownFontFile", "seconds", "dateFormat", "fahrenheit"].includes(name)) file.recolor = true
+    if (!["bar", "edge", "opacity", "auto", "modules", "assistant", "ownFont", "ownFontFile", "seconds", "dateFormat", "fahrenheit"].includes(name)) file.recolor = true
     saving.restart()
   }
   // In mono, dark and light are the two ends of the same scale. The text changes
@@ -198,6 +200,7 @@ Singleton {
       property string ownFont: ""
       property string ownFontFile: ""
       property list<string> items: []      // from before they had an order
+      property string assistant: "claude"  // who is asked in the sidebar
       property list<string> modules: []    // empty until something is changed
       property bool clock24: true
       property bool seconds: false

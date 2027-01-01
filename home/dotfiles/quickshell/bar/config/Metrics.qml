@@ -31,6 +31,7 @@ Singleton {
   // Pop-ups and the notification center
   readonly property int notificationWidth: 340
   readonly property int controlWidth: 340   // the control center
+  readonly property int assistantWidth: 420
 
   // App launcher
   readonly property int launcherColumns: 7

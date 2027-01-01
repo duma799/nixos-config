@@ -2,6 +2,7 @@
 //@ pragma AppId qs-settings
 //@ pragma Env QT_QPA_PLATFORMTHEME=xdgdesktopportal
 import Quickshell
+import qs.assistant
 import qs.dialogs
 import qs.launcher
 import qs.osd
@@ -27,6 +28,7 @@ ShellRoot {
   Launcher {}
   WallpaperPicker {}
   ClipboardHistory {}
+  Sidebar {}
   Osd {}
   Screenshot {}
   PowerMenu {}

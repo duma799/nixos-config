@@ -57,4 +57,4 @@ for _, terminal in ipairs({
   rule({ match = { class = "(TUI\\..*)", initial_title = terminal.title }, scroll_touchpad = terminal.speed })
 end
 
-hl.layer_rule({ name = "quickshell", match = { namespace = "^qs-(bar|launcher|control|osd|shot|dialog|overview)$" }, no_anim = true })
+hl.layer_rule({ name = "quickshell", match = { namespace = "^qs-(bar|launcher|control|osd|shot|dialog|overview|assistant)$" }, no_anim = true })
