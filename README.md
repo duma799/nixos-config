@@ -4,6 +4,12 @@ NixOS configuration for my MacBook Air (M4). It runs
 [Aurora NixOS](https://github.com/aurora-silicon/nixos-aurora) with Hyprland and
 Home Manager, and the whole desktop takes its colors from the wallpaper.
 
+![The desktop with the control center](.github/screenshots/desktop.webp)
+
+| Launcher | Settings | Claude, ChatGPT and Grok |
+|---|---|---|
+| ![Launcher](.github/screenshots/launcher.webp) | ![Settings](.github/screenshots/settings.webp) | ![AI sidebar](.github/screenshots/assistant.webp) |
+
 | | |
 |---|---|
 | Compositor | Hyprland (Lua config), started through uwsm |
