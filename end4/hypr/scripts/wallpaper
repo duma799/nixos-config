@@ -1,2 +1,0 @@
-#!/usr/bin/env bash
-exec "$HOME/.config/quickshell/ii/scripts/colors/switchwall.sh" --image "$(readlink -f "$1")"

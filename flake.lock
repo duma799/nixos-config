@@ -44,26 +44,6 @@
         "type": "github"
       }
     },
-    "end4-dots": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796554577,
-        "narHash": "sha256-ChdFh2FaLUeMCAyUVfPSJGaUrGWFhyWCivVG6/nz2Cc=",
-        "ref": "main",
-        "rev": "cbd6bd02f80547431d0e68b095f1d3ae4aeab201",
-        "shallow": true,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/end-4/dots-hyprland"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/end-4/dots-hyprland"
-      }
-    },
     "flake-compat": {
       "locked": {
         "lastModified": 1761640442,
@@ -212,7 +192,6 @@
     "root": {
       "inputs": {
         "aurora": "aurora",
-        "end4-dots": "end4-dots",
         "home-manager": "home-manager",
         "zen-browser": "zen-browser"
       }

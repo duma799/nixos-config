@@ -14,11 +14,6 @@
       inputs.nixpkgs.follows = "aurora/nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-
-    end4-dots = {
-      url = "git+https://github.com/end-4/dots-hyprland?ref=main&submodules=1&shallow=1";
-      flake = false;
-    };
   };
 
   outputs =

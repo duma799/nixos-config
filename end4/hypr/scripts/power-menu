@@ -1,2 +1,0 @@
-#!/usr/bin/env bash
-qs -c ii ipc call session toggle 2>/dev/null || exec "${0%/*}/power-menu-fuzzel"
