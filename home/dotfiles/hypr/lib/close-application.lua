@@ -60,7 +60,6 @@ local function terminate_scope(window)
       helpers.shell_quote(TERMINATE_SCOPE),
       helpers.shell_quote(cgroup:sub(4)),
       window.pid,
-      helpers.shell_quote(window.address),
     }, " "))
   end
 end

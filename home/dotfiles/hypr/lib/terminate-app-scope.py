@@ -7,7 +7,7 @@ import sys
 import time
 
 
-def terminate_scope(cgroup, pid, address):
+def terminate_scope(cgroup, pid):
     user = os.getuid()
     parent = f"/user.slice/user-{user}.slice/user@{user}.service/app.slice/"
     if not cgroup.startswith(parent):
@@ -22,10 +22,9 @@ def terminate_scope(cgroup, pid, address):
     inode = scope.stat().st_ino
     time.sleep(3)
     windows = json.loads(subprocess.check_output(["hyprctl", "-j", "clients"], timeout=2))
+    # The closed window may still be there too, asking what to do with open work.
     for window in windows:
         if not window["mapped"]:
-            continue
-        if window["address"] == address and window["pid"] == pid:
             continue
         try:
             membership = Path(f"/proc/{window['pid']}/cgroup").read_text().strip()
@@ -43,7 +42,7 @@ def terminate_scope(cgroup, pid, address):
 
 if __name__ == "__main__":
     try:
-        scope, pid, address = sys.argv[1:]
-        terminate_scope(scope, int(pid), address)
+        scope, pid = sys.argv[1:]
+        terminate_scope(scope, int(pid))
     except FileNotFoundError:
         pass
