@@ -77,7 +77,7 @@ bind("SUPER + CTRL + I", scripts .. "toggle-idle", "Keep awake")
 -- Docked, closing the lid leaves the session open on the external monitor.
 bind("switch:on:" .. hardware.lid_switch, function()
   if not displays.external_monitor() then
-    hl.exec_cmd(scripts .. "lock")
+    hl.exec_cmd(scripts .. "lock --grace 0 --immediate-render")
   end
 end, LOCKED)
 

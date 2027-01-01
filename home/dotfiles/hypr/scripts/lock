@@ -1,2 +1,17 @@
 #!/usr/bin/env bash
-pidof hyprlock || exec hyprlock --grace 0 --immediate-render
+# lock [options of hyprlock]   every way to lock the screen ends up here
+# Closing the lid asks twice at once, from Hyprland and from hypridle. A second
+# hyprlock would hang and be taken for a locked screen from then on.
+exec 9> "${XDG_RUNTIME_DIR:-/tmp}/lock-screen"
+flock -w 5 9
+
+locked() { [[ $(hyprctl -j locked | jq -r .locked) == true ]]; }
+pidof -q hyprlock && locked && exit
+pkill -KILL -x hyprlock   # left over, as the screen is not locked
+
+hyprlock "$@" 9>&- &
+for _ in {1..100}; do
+  locked && exit
+  kill -0 $! 2>/dev/null || exit 1
+  sleep 0.05
+done
