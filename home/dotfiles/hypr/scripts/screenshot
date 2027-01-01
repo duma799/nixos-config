@@ -9,6 +9,7 @@ mkdir -p "$folder"
 file="$folder/$name"
 
 ask hide
+[[ $kind == region-copy ]] && rm -f -- "$folder"/screenshot-*.png   # the last one, if it was not saved
 if [[ $kind == full ]]; then
   output=$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')
   sleep 0.1
