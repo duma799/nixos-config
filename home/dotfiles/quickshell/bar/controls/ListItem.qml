@@ -67,6 +67,7 @@ Item {
       Text {
         Layout.fillWidth: true
         text: root.label
+        textFormat: Text.PlainText   // networks and devices choose their own names
         elide: Text.ElideRight
         color: Theme.fg
         font.family: Theme.font
@@ -77,6 +78,7 @@ Item {
         Layout.fillWidth: true
         visible: root.sublabel !== ""
         text: root.sublabel
+        textFormat: Text.PlainText
         elide: Text.ElideRight
         color: Theme.fgDim
         font.family: Theme.font

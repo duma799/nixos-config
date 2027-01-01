@@ -18,6 +18,7 @@ RowLayout {
 
   Text {
     text: root.title
+    textFormat: Text.PlainText
     color: Theme.fg
     font.family: Theme.font
     font.pixelSize: 13

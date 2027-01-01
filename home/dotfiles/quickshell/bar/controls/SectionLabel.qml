@@ -7,6 +7,7 @@ Text {
   Layout.leftMargin: 6
   Layout.topMargin: 6
   Layout.bottomMargin: 2
+  textFormat: Text.PlainText
   color: Theme.primary
   font.family: Theme.font
   font.pixelSize: 11
