@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# login-look <picture>   gives the login screen the picture and the colors of the bar
+# It cannot read the home folder, so they go where owner.nix lets it look.
+dir="${LOGIN_LOOK:-/var/lib/login-screen}"
+[[ -w $dir ]] || exit 0
+
+magick "$1[0]" -resize '2880x2880^>' -quality 90 "jpg:$dir/wallpaper.new" && mv "$dir/wallpaper.new" "$dir/wallpaper.jpg"
+jq -r '"[Colors:Complementary]
+BackgroundNormal=\(.bar)
+BackgroundAlternate=\(.highest)
+ForegroundNormal=\(.fg)
+ForegroundInactive=\(.fgDim)
+ForegroundActive=\(.primary)
+ForegroundLink=\(.primary)
+ForegroundNegative=\(.error)
+ForegroundNeutral=\(.warn)
+DecorationFocus=\(.primary)
+DecorationHover=\(.primary)" as $colors
+  | $colors, ("View", "Button", "Window", "Header" | . as $set | $colors | sub("Complementary"; $set)),
+  "[Colors:Selection]
+BackgroundNormal=\(.primary)
+ForegroundNormal=\(.onPrimary)"' "$HOME/.config/quickshell/bar/colors.json" > "$dir/colors.new" && mv "$dir/colors.new" "$dir/colors"
+if [[ -n ${2:-} ]]; then printf '\n[General]\nfont=%s,11,-1,5,400,0,0,0,0,0\n' "$2" >> "$dir/colors"; fi

@@ -170,12 +170,23 @@ in
     "Noto Sans"
   ];
 
+  # The look of the login screen, written by hypr/scripts/login-look. Without it
+  # the login screen looks as it does by default.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/login-screen 0755 duma duma"
+    "d /var/lib/plasmalogin/.config 0700 plasmalogin plasmalogin"
+    "L+ /var/lib/plasmalogin/.config/kdeglobals - - - - /var/lib/login-screen/colors"
+  ];
+
   environment.etc = {
     # The login screen starts on this session. It has to be in this file: the
     # Plasma default in the package overrides plasma-login-manager.settings.
     "plasmalogin.conf".text = ''
       [Greeter]
       PreselectedSession=${config.services.displayManager.defaultSession}.desktop
+
+      [Greeter][Wallpaper][org.kde.image][General]
+      Image=file:///var/lib/login-screen/wallpaper.jpg
     '';
 
     # keyd replaces the laptop keyboard with a virtual one. Mark it as built in,

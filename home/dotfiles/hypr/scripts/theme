@@ -44,9 +44,13 @@ done
 options=(-m "$mode" -t "$scheme" --import-json-string "{$custom}" --continue-on-error -q)
 dconf write /org/gnome/desktop/interface/color-scheme "'prefer-$mode'"
 dconf write /org/gnome/desktop/interface/font-name "'${font//\'/} 11'"
-if [[ -n $accent ]]; then
-  exec matugen color hex "$accent" "${options[@]}"
-fi
 img=$(readlink -f "${1:-$HOME/.config/hypr/wallpaper-current}")
-[[ -f $img ]] || { echo "no wallpaper: $img" >&2; exit 1; }
-exec matugen image "$img" --prefer saturation "${options[@]}"
+if [[ -n $accent ]]; then
+  matugen color hex "$accent" "${options[@]}"
+elif [[ -f $img ]]; then
+  matugen image "$img" --prefer saturation "${options[@]}"
+else
+  echo "no wallpaper: $img" >&2
+  exit 1
+fi
+exec "$HOME/.config/hypr/scripts/login-look" "$img" "$font"
