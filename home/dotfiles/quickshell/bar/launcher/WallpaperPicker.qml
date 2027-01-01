@@ -21,6 +21,7 @@ Sheet {
   fullHeight: heightFor(Math.min(Metrics.wallpaperRows, Math.ceil(grid.count / Metrics.wallpaperColumns)))
 
   onOpening: {
+    shuffling = false
     field.clear()
     Wallpapers.display = Appearance.keyOf(screen)
     Wallpapers.refresh()
@@ -31,11 +32,24 @@ Sheet {
     // In the second row, with only whole rows in view
     grid.positionViewAtIndex(Math.max(0, grid.currentIndex - Metrics.wallpaperColumns), GridView.Beginning)
   }
+  // Any of those in the grid, or of all while the picker is closed
   function shuffle() {
-    if (!grid.count) return
+    const images = open ? grid.model.values : Wallpapers.all
+    if (!images.length) {
+      shuffling = !open
+      if (shuffling) Wallpapers.refresh()
+      return
+    }
     if (!open) Wallpapers.display = Appearance.focusedKey()
-    grid.currentIndex = Math.floor(Math.random() * grid.count)
-    Wallpapers.apply(grid.model.values[grid.currentIndex])
+    const index = Math.floor(Math.random() * images.length)
+    if (open) grid.currentIndex = index
+    Wallpapers.apply(images[index])
+  }
+  property bool shuffling: false     // waits for the list, which is only read when it is needed
+  Connections {
+    target: Wallpapers
+    enabled: root.shuffling
+    function onAllChanged() { root.shuffling = false; root.shuffle() }
   }
 
   // For the keyboard shortcut: qs -c bar ipc call wallpapers toggle
@@ -116,7 +130,6 @@ Sheet {
     onUp: grid.moveCurrentIndexUp()
     onDown: grid.moveCurrentIndexDown()
   }
-  // Any of those in the grid
   Rectangle {
     id: random
     anchors { right: parent.right; bottom: parent.bottom; margins: root.padding }
