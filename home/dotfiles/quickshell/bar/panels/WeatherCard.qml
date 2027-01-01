@@ -71,7 +71,7 @@ ColumnLayout {
     hint: Weather.zoneCity ? `City, empty for ${Weather.zoneCity}` : "City"
     onVisibleChanged: if (visible) { clear(); take() }
     onAccepted: { Weather.setCity(text.trim()); root.editing = false }
-    onCancelled: root.editing = false
+    onCancelled: event => { root.editing = false; event.accepted = true }
   }
   Label {
     visible: Weather.problem !== ""

@@ -10,7 +10,7 @@ FocusScope {
   property int size: 14
   property alias radius: frame.radius
   signal accepted()
-  signal cancelled()
+  signal cancelled(var event)   // Escape, which goes on to what is around it unless accepted
   function clear() { input.clear() }
   function take() { input.forceActiveFocus() }
 
@@ -37,7 +37,7 @@ FocusScope {
     font.weight: Theme.regular
     font.pixelSize: root.size
     onAccepted: root.accepted()
-    Keys.onEscapePressed: event => { root.cancelled(); event.accepted = false }
+    Keys.onEscapePressed: event => { event.accepted = false; root.cancelled(event) }
     Text {
       anchors.verticalCenter: parent.verticalCenter
       visible: !input.text
