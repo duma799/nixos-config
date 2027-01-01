@@ -35,14 +35,18 @@ Singleton {
 
   // Keys are positions, as they were on an American keyboard.
   readonly property var codes: {
-    const names = { 9: "Esc", 22: "Backspace", 23: "Tab", 36: "Enter", 49: "`", 51: "\\", 65: "Space", 94: "<", 107: "Print", 110: "Home", 111: "Up", 112: "Page Up", 113: "Left", 114: "Right", 115: "End", 116: "Down", 117: "Page Down", 118: "Insert", 119: "Delete", 196: "fn", 197: "F6", 201: "Copilot" }
+    const names = { 9: "Esc", 22: "Backspace", 23: "Tab", 36: "Enter", 49: "`", 51: "\\", 65: "Space", 94: "<", 107: "Print", 110: "Home", 111: "Up", 112: "Page Up", 113: "Left", 114: "Right", 115: "End", 116: "Down", 117: "Page Down", 118: "Insert", 119: "Delete", 121: "Mute", 122: "Volume down", 123: "Volume up", 124: "Power", 128: "F3", 169: "Eject", 171: "Next", 172: "Play", 173: "Previous", 196: "fn", 197: "F6", 198: "Mute microphone", 201: "Copilot", 209: "Pause", 232: "Brightness down", 233: "Brightness up", 237: "Keyboard light down", 238: "Keyboard light up" }
     for (const [first, row] of [[10, "1234567890-="], [24, "QWERTYUIOP[]"], [38, "ASDFGHJKL;'"], [52, "ZXCVBNM,./"]])
       Array.from(row).forEach((key, i) => names[first + i] = key)
     for (let i = 0; i < 10; i++) names[67 + i] = "F" + (i + 1)
     names[95] = "F11"; names[96] = "F12"
     return names
   }
-  readonly property var words: ({ SUPER: Machine.model.includes("Mac") ? "Cmd" : "Super", SHIFT: "Shift", CTRL: "Ctrl", ALT: "Alt", RETURN: "Enter", ESCAPE: "Esc", BACKSPACE: "Backspace", SPACE: "Space", TAB: "Tab", LEFT: "Left", RIGHT: "Right", UP: "Up", DOWN: "Down", DELETE: "Delete", PRINT: "Print", COMMA: ",", XF86LAUNCHA: "F3", ARROWS: "Arrows" })
+  // The names in the config have to say the same as the codes above, see canonical.
+  readonly property var words: ({ SUPER: Machine.model.includes("Mac") ? "Cmd" : "Super", SHIFT: "Shift", CTRL: "Ctrl", ALT: "Alt", RETURN: "Enter", ESCAPE: "Esc", BACKSPACE: "Backspace", SPACE: "Space", TAB: "Tab", LEFT: "Left", RIGHT: "Right", UP: "Up", DOWN: "Down", DELETE: "Delete", PRINT: "Print", COMMA: ",", BRACKETLEFT: "[", BRACKETRIGHT: "]", ARROWS: "Arrows",
+    XF86LAUNCHA: "F3", XF86POWEROFF: "Power", XF86EJECT: "Eject", XF86AUDIOMUTE: "Mute", XF86AUDIOMICMUTE: "Mute microphone", XF86AUDIOLOWERVOLUME: "Volume down", XF86AUDIORAISEVOLUME: "Volume up",
+    XF86AUDIOPLAY: "Play", XF86AUDIOPAUSE: "Pause", XF86AUDIONEXT: "Next", XF86AUDIOPREV: "Previous", XF86MONBRIGHTNESSDOWN: "Brightness down", XF86MONBRIGHTNESSUP: "Brightness up",
+    XF86KBDBRIGHTNESSDOWN: "Keyboard light down", XF86KBDBRIGHTNESSUP: "Keyboard light up" })
   function parts(keys) { return keys.split(" + ") }
   function labels(keys) {
     return keys === "none" ? [] : parts(keys).map(key => words[key.toUpperCase()] ?? codes[key.match(/^code:(\d+)$/)?.[1]] ?? key)
