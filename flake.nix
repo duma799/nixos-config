@@ -1,5 +1,5 @@
 {
-  description = "duma's MacBook Air: Aurora NixOS + Hyprland + Home Manager";
+  description = "MacBook Air: Aurora NixOS + Hyprland + Home Manager";
 
   inputs = {
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
@@ -19,9 +19,10 @@
   outputs =
     { aurora, home-manager, ... }@inputs:
     let
+      user = import ./user.nix;
       system = aurora.inputs.nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
-        specialArgs = { inherit inputs; };
+        specialArgs = { inherit inputs user; };
         modules = [
           aurora.inputs.apple-silicon.nixosModules.default
           aurora.nixosModules.default
@@ -42,8 +43,8 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "hm-backup";
-              extraSpecialArgs = { inherit inputs; };
-              users.duma = import ./home;
+              extraSpecialArgs = { inherit inputs user; };
+              users.${user.name} = import ./home;
             };
           }
         ];

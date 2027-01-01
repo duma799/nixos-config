@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, user, ... }:
 let
   fastfetchApple = "fastfetch -c config.jsonc --logo-type kitty-direct --logo-width 34 --logo-height 17 --logo ${./dotfiles/fastfetch/nix-apple.png}";
 in
@@ -88,8 +88,7 @@ in
       enable = true;
       settings = {
         user = {
-          name = "duma799";
-          email = "84445850+duma799@users.noreply.github.com";
+          inherit (user.git) name email;
         };
         alias = {
           co = "checkout";

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  user,
   ...
 }:
 let
@@ -19,18 +20,18 @@ let
   '';
 in
 {
-  networking.hostName = "duma-apple-macbookair";
-  time.timeZone = "Asia/Yerevan";
+  networking.hostName = user.hostName;
+  time.timeZone = user.timeZone;
   i18n.defaultLocale = "en_US.UTF-8";
 
   nixpkgs.config.allowUnfree = true;
 
   users = {
-    users.duma = {
+    users.${user.name} = {
       isNormalUser = true;
-      group = "duma";
+      group = user.name;
       uid = 1000;
-      description = "duma";
+      description = user.name;
       extraGroups = [
         "wheel"
         "networkmanager"
@@ -41,7 +42,7 @@ in
       ];
       shell = pkgs.zsh;
     };
-    groups.duma.gid = 1000;
+    groups.${user.name}.gid = 1000;
   };
 
   programs = {
@@ -144,7 +145,7 @@ in
     pam.services.login.enableGnomeKeyring = true;
     sudo.extraRules = [
       {
-        users = [ "duma" ];
+        users = [ user.name ];
         commands = [
           {
             command = "${rebuild}/bin/rebuild";
@@ -173,7 +174,7 @@ in
   # The look of the login screen, written by hypr/scripts/login-look. Without it
   # the login screen looks as it does by default.
   systemd.tmpfiles.rules = [
-    "d /var/lib/login-screen 0755 duma duma"
+    "d /var/lib/login-screen 0755 ${user.name} ${user.name}"
     "d /var/lib/plasmalogin/.config 0700 plasmalogin plasmalogin"
     "L+ /var/lib/plasmalogin/.config/kdeglobals - - - - /var/lib/login-screen/colors"
   ];
@@ -216,7 +217,7 @@ in
     settings = {
       trusted-users = [
         "root"
-        "duma"
+        user.name
       ];
       auto-optimise-store = true;
     };

@@ -1,4 +1,4 @@
-{ ... }:
+{ user, ... }:
 {
   imports = [
     ./shell.nix
@@ -7,8 +7,8 @@
   ];
 
   home = {
-    username = "duma";
-    homeDirectory = "/home/duma";
+    username = user.name;
+    homeDirectory = "/home/${user.name}";
     stateVersion = "26.05";
     sessionPath = [
       "$HOME/.local/bin"

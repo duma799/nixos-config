@@ -21,7 +21,8 @@ Home Manager, and the whole desktop takes its colors from the wallpaper.
 ```
 flake.nix          inputs and the system definition
 machine.nix        disk UUIDs, state version
-owner.nix          user, session, services, fonts, Nix settings
+user.nix           user name, host name, time zone, git
+owner.nix          session, services, fonts, Nix settings
 pkgs/              packages missing from nixpkgs
 home/
   shell.nix        zsh, git, command-line tools
@@ -225,12 +226,11 @@ Some shortcuts to start with:
 This is built for one laptop, so expect to edit a few things first:
 
 1. `machine.nix`: replace the disk UUIDs with your own (`lsblk -f`).
-2. `owner.nix`: user name, host name, time zone.
-3. `flake.nix` and `home/default.nix`: user name and home directory.
-4. `home/shell.nix`: git name and email.
-5. `home/dotfiles/hypr/settings/`: monitors and devices
+2. `user.nix`: user name, host name, time zone, git name and email.
+3. `home/dotfiles/starship.toml`: the name in the prompt.
+4. `home/dotfiles/hypr/settings/`: monitors and devices
    (`hyprctl monitors`, `hyprctl devices`).
-6. `home/dotfiles/matugen/config.toml`: the Obsidian and VS Code outputs point
+5. `home/dotfiles/matugen/config.toml`: the Obsidian and VS Code outputs point
    at my own vault and theme extension. Remove them if you don't need them.
 
 Move any existing `/etc/nixos` out of the way, then link the repo and build it:
