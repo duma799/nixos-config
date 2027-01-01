@@ -28,6 +28,7 @@ ShellRoot {
   WallpaperPicker {}
   ClipboardHistory {}
   Osd {}
+  Screenshot {}
   PowerMenu {}
   ShortcutHelp {}
   Auth {}

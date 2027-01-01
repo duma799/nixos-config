@@ -28,6 +28,7 @@ rule({
   },
   tag = "+floating-window",
 })
+rule({ match = { class = "com.gabm.satty" }, float = true, center = true, size = { 1100, 750 } })
 rule({ match = { class = "qs-settings" }, float = true, center = true, size = { 900, 640 } })
 rule({ match = { tag = "floating-window" }, float = true, center = true, size = { 875, 600 } })
 
@@ -56,4 +57,4 @@ for _, terminal in ipairs({
   rule({ match = { class = "(TUI\\..*)", initial_title = terminal.title }, scroll_touchpad = terminal.speed })
 end
 
-hl.layer_rule({ name = "quickshell", match = { namespace = "^qs-(bar|launcher|control|osd|dialog|overview)$" }, no_anim = true })
+hl.layer_rule({ name = "quickshell", match = { namespace = "^qs-(bar|launcher|control|osd|shot|dialog|overview)$" }, no_anim = true })

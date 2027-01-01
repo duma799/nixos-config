@@ -94,6 +94,13 @@ in
 
       grim
       slurp
+      satty
+      (tesseract.override {
+        enableLanguages = [
+          "eng"
+          "rus"
+        ];
+      })
       wl-clipboard
       cliphist
       libqalculate

@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-dir="$HOME/Pictures/Screenshots"; mkdir -p "$dir"
-file="$dir/screenshot-$(date +%Y%m%d-%H%M%S).png"
-case "${1:-region}" in
-  region-copy)
-    geo=$(slurp) || exit 0
-    grim -g "$geo" - | wl-copy --type image/png && notify-send -a Screenshot "Region copied to clipboard" ;;
-  region)
-    geo=$(slurp) || exit 0
-    grim -g "$geo" "$file" && wl-copy --type image/png < "$file" && notify-send -a Screenshot -i "$file" "Saved and copied" "$file" ;;
-  full)
-    grim "$file" && wl-copy --type image/png < "$file" && notify-send -a Screenshot -i "$file" "Saved and copied" "$file" ;;
-esac
+# screenshot region|region-copy|full   the bar then shows it with what can be done next
+ask() { qs -c bar ipc call screenshots "$@" 2>/dev/null; }
+folder="$HOME/Pictures/Screenshots"
+name="screenshot-$(date +%Y%m%d-%H%M%S).png"
+kind="${1:-region}"
+[[ $kind == region-copy ]] && folder="${XDG_RUNTIME_DIR:-/tmp}/screenshots"   # not kept unless saved
+mkdir -p "$folder"
+file="$folder/$name"
+
+ask hide
+if [[ $kind == full ]]; then
+  output=$(hyprctl monitors -j | jq -r '.[] | select(.focused).name')
+  sleep 0.1
+  grim ${output:+-o "$output"} "$file" || exit 1
+else
+  area=$(slurp) || exit 0
+  grim -g "$area" "$file" || exit 1
+fi
+wl-copy --type image/png < "$file"
+ask taken "$file" || notify-send -a Screenshot -i "$file" "Copied" "$file"
