@@ -9,7 +9,7 @@ import Quickshell.Io
 Singleton {
   id: root
   property var all: []           // from hyprctl
-  property var before: null      // how the changed display was, until that is decided
+  property var before: null      // how the changed displays were, by name, until that is decided
   property int left: 0           // seconds to decide
 
   function refresh() { asking.running = true }
@@ -24,26 +24,26 @@ Singleton {
   }
 
   function change(display, changes) {
-    if (!before) before = ruleOf(display)
-    pending = Object.assign(ruleOf(display), pending ?? {}, changes)
-    chosen = Object.assign({}, chosen, changes)
+    const name = display.name
+    if (!before?.[name]) before = Object.assign({}, before, { [name]: ruleOf(display) })
+    pending = Object.assign({}, pending, { [name]: Object.assign(ruleOf(display), pending[name], changes) })
+    chosen = Object.assign({}, chosen)
+    for (const key of Object.keys(changes)) chosen[`${name}:${key}`] = changes[key]
     left = 15
-    apply(pending)
+    apply(pending[name])
   }
-  property var pending: null
-  property var chosen: ({})
+  property var pending: ({})     // the rules in use meanwhile, by name
+  property var chosen: ({})      // what to keep, as it is written: "eDP-1:scale"
   function apply(rule) {
     Quickshell.execDetached(["hyprctl", "eval", `hl.monitor({ output = "${rule.output}", mode = "${rule.mode}", position = "${rule.position}", scale = ${rule.scale} })`])
     looking.restart()
   }
   function keep() {
-    const kept = {}
-    for (const key of Object.keys(chosen)) kept[`${before.output}:${key}`] = chosen[key]
-    own.set(kept)
+    own.set(chosen)
     done()
   }
-  function revert() { if (before) { apply(before); done() } }
-  function done() { before = null; pending = null; chosen = {}; left = 0 }
+  function revert() { if (before) { Object.values(before).forEach(apply); done() } }
+  function done() { before = null; pending = {}; chosen = {}; left = 0 }
   Timer { running: root.before !== null; interval: 1000; repeat: true; onTriggered: if (--root.left <= 0) root.revert() }
   Timer {
     id: looking
