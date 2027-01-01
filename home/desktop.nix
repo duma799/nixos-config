@@ -91,6 +91,7 @@ in
       grim
       slurp
       wl-clipboard
+      cliphist
       wf-recorder
       libnotify
 

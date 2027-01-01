@@ -56,6 +56,7 @@ bind("SUPER + ALT + R", scripts .. "app-launcher", "Launcher")
 bind("SUPER + SHIFT + code:201", scripts .. "app-launcher")
 bind("SUPER + I", "qs -c bar ipc call control toggle", "Control center")
 bind("SUPER + ALT + C", "qs -c bar ipc call control toggle", "Control center")
+bind("SUPER + SHIFT + V", "qs -c bar ipc call clipboard toggle", "Clipboard history")
 bind("SUPER + code:61", "qs -c bar ipc call shortcuts toggle", "These shortcuts")   -- slash
 bind("SUPER + SHIFT + I", "qs -c bar ipc call settings toggle", "Settings")
 bind("SUPER + ALT + W", "qs -c bar ipc call overview toggle", "All windows")

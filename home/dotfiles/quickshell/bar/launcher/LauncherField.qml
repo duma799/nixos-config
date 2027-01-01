@@ -13,6 +13,7 @@ Rectangle {
   signal previous()
   signal up()
   signal down()
+  signal other(var event)      // any other key, to be taken with event.accepted
 
   function clear() { input.clear() }
 
@@ -49,7 +50,8 @@ Rectangle {
     Keys.onTabPressed: root.next()
     Keys.onBacktabPressed: root.previous()
     Keys.onPressed: event => {
-      if (!(event.modifiers & Qt.ControlModifier)) return
+      root.other(event)
+      if (event.accepted || !(event.modifiers & Qt.ControlModifier)) return
       const moves = { [Qt.Key_J]: root.down, [Qt.Key_K]: root.up, [Qt.Key_N]: root.next, [Qt.Key_P]: root.previous }
       if (!moves[event.key]) return
       moves[event.key]()

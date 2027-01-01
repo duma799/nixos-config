@@ -26,6 +26,7 @@ ShellRoot {
   }
   Launcher {}
   WallpaperPicker {}
+  ClipboardHistory {}
   Osd {}
   PowerMenu {}
   ShortcutHelp {}

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# clipboard list|copy|pin|remove|wipe [entry]   for the history in the bar
+# An entry is a number of cliphist, or the file name of one that was pinned.
+pins="${XDG_DATA_HOME:-$HOME/.local/share}/clipboard"
+pictures="${XDG_RUNTIME_DIR:-/tmp}/clipboard"
+umask 077
+mkdir -p "$pins" "$pictures"
+
+content() { if [[ -f $pins/$1 ]]; then cat "$pins/$1"; else cliphist decode "$1"; fi; }
+# One line for each: entry, picture, text
+list() {
+  while IFS= read -r file; do
+    if [[ $file == *.image ]]; then printf '%s\t%s\t%s\n' "$file" "$pins/$file" "Picture"
+    else printf '%s\t\t%s\n' "$file" "$(head -c 400 "$pins/$file" | tr '\t\n' '  ')"; fi
+  done < <(find "$pins" -maxdepth 1 -type f -printf '%f\n' | sort -r)
+
+  cliphist -preview-width 400 list | head -n 300 | while IFS=$'\t' read -r id text; do
+    if [[ $text =~ ^\[\[\ binary\ data\ (.*)\ (png|jpg|jpeg|gif|bmp|webp)\ ([0-9]+x[0-9]+)\ \]\]$ ]]; then
+      [[ -s $pictures/$id ]] || cliphist decode "$id" > "$pictures/$id"
+      printf '%s\t%s\t%s\n' "$id" "$pictures/$id" "${BASH_REMATCH[3]/x/ × }, ${BASH_REMATCH[1]}"
+    elif [[ $text != "[[ binary data"* ]]; then
+      printf '%s\t\t%s\n' "$id" "${text//$'\t'/ }"
+    fi
+  done
+}
+
+case "$1" in
+  list) list ;;
+  # Not a part of the bar, which could end and take the clipboard with it
+  copy) content "$2" | systemd-run --user --scope --quiet wl-copy ;;
+  pin)
+    [[ -s $pictures/$2 ]] && kind=image || kind=text
+    content "$2" > "$pins/$(date +%s%N).$kind" && printf '%s\t' "$2" | cliphist delete ;;
+  remove) if [[ -f $pins/$2 ]]; then rm -- "$pins/$2"; else printf '%s\t' "$2" | cliphist delete; rm -f -- "$pictures/$2"; fi ;;
+  wipe) cliphist wipe; rm -rf -- "$pictures" ;;
+esac
