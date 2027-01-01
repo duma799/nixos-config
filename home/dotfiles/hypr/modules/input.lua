@@ -1,10 +1,16 @@
 local hardware = require("settings.hardware")
+local own = require("lib.own")
 
 local input = { resolve_binds_by_sym = false, touchpad = hardware.touchpad }
 for _, group in ipairs({ hardware.keyboard, hardware.pointer }) do
   for option, value in pairs(group) do
     input[option] = value
   end
+end
+-- From the settings, named as in hyprctl getoption: "touchpad:scroll_factor"
+for key, value in pairs(own("input")) do
+  local group, option = key:gsub("-", "_"):match("^(.-):?([^:]+)$")
+  if group == "" then input[option] = value else input[group][option] = value end
 end
 hl.config({ input = input })
 

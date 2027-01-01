@@ -57,6 +57,8 @@ in
     file = {
       # For the launcher
       ".local/share/emoji.json".source = pkgs.callPackage ../pkgs/emoji.nix { };
+      # For the settings
+      ".local/share/keyboard-layouts".source = "${pkgs.xkeyboard_config}/share/X11/xkb/rules/base.lst";
     }
     //
       lib.genAttrs
